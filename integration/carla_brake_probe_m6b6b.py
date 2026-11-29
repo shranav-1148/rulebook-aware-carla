@@ -180,8 +180,8 @@ def drive(args,obs,geometry,provenance):
     except Exception as e:reason=type(e).__name__+': '+str(e)
     finally:
         if ego is not None:
-                try:
-                    ego.apply_control(carla.VehicleControl(throttle=0.,steer=0.,brake=1.))
+            try:
+                ego.apply_control(carla.VehicleControl(throttle=0.,steer=0.,brake=1.))
                 emergency=True
                 if modified:b._get_tick(world,timeout_s=args.timeout)
             except Exception as e:cleanup['emergency_brake_error']=str(e)
