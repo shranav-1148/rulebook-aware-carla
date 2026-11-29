@@ -51,6 +51,8 @@ def lerp_angle(a,b,f):
 
 
 def sample_plan(rows, t):
+    """interpolates saved planner samples to determine the displayed vehicle position
+    at a particular playback time"""
     times=[source.number(r['t_s'],'t_s') for r in rows]
     if t <= times[0]:
         p=source.pose(rows[0],planning=True)
@@ -66,6 +68,8 @@ def sample_plan(rows, t):
 
 
 def make_playback(rows, extra_distance, extra_speed):
+    """Constructs the playback trajectory and adds optional illustrative mootion
+    beyond the planned path"""
     if not (0<=extra_distance<=80 and .2<=extra_speed<=5.0):
         raise ValueError('Extra distance must be 0..80 m and illustrative speed must be 0.2..5 m/s')
     times=[source.number(r['t_s'],'t_s') for r in rows]
@@ -101,7 +105,9 @@ def check_bundle(project_root):
 
 
 def to_carla_transform(carla,p,z,bb):
-    """Place the visual BODY CENTER at the recorded body center; CARLA y is flipped."""
+    """Place the visual BODY CENTER at the recorded body center; CARLA y is flipped.
+    
+    Converts CommonRoad positions and headings back into CARLA coordinates"""
     theta=-p.yaw
     bx,by=float(bb.location.x),float(bb.location.y)
     x=p.x-bx*math.cos(theta)+by*math.sin(theta)
@@ -111,6 +117,7 @@ def to_carla_transform(carla,p,z,bb):
 
 
 def camera_location(carla,target, road_z, style='follow'):
+    """Determines whether the overhaead or follow camera should be positioned"""
     theta=-target.yaw
     if style=='overview':
         back,height,side,pitch=7.,38.,0.,-80.
@@ -145,6 +152,7 @@ def get_z(world,carla,p,backup=None):
 
 
 def draw_segments(world,carla,points,colour,*,life_time,dotted=False,thickness=.055):
+    """Draws the trajectory lines in CARLA, including extended dashed portions"""
     pts=points
     for i,(a,b) in enumerate(zip(pts[:-1],pts[1:])):
         if dotted and i%4>=2:continue
@@ -256,6 +264,8 @@ def make_sequence(bundle,args):
 
 
 def run_showcase(args,bundle,carla):
+    """Runs the scenes, moves the physics-disabled car, follows it with the camera, records frames
+    restores the CARLA world"""
     client=carla.Client(args.host,args.port);client.set_timeout(args.timeout)
     if client.get_client_version().strip()!='0.9.16' or client.get_server_version().strip()!='0.9.16':
         raise RuntimeError('This CARLA showcase targets version 0.9.16')

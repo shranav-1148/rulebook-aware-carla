@@ -89,6 +89,10 @@ def read_start(path):
 
 
 def build_plan(summary_path, route_path, safety_path, corridor_path):
+    """COnverts the synthetic obstacle's route-relative position into its intended
+    CommonRoad coordinates"""
+
+
     summary_path,route_path=Path(summary_path),Path(route_path)
     doc=json.loads(summary_path.read_text(encoding='utf-8'))
     if doc.get('route_source')=='synthetic-demo':
@@ -232,6 +236,8 @@ def carla_preflight(args,plan):
 
 
 def spawn_and_inspect(args,plan,carla,world,bp,wp,report):
+    """Spawns a temporary cone in CARLA, examines its physcial geometry, then cleans it up"""
+
     if not args.confirm_spawn:
         raise RuntimeError('--spawn-inspect requires --confirm-spawn (actor creation is not read-only)')
     if report['existing_vehicle_count'] or report['world_already_synchronous']:

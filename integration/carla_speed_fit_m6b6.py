@@ -61,6 +61,7 @@ def read_trial(summary_path,samples_path,sign):
             'samples_sha256':digest(samples_path)}
 
 def response(trials):
+    """estimates acceleration or deceleration behavior from recorded CARLA data"""
     if trials[0]['samples_sha256']==trials[1]['samples_sha256']:
         raise ValueError('Two DISTINCT steering experiment CSVs required')
     a,b=[t['report'] for t in trials]

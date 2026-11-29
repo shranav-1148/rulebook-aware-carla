@@ -53,7 +53,9 @@ def point_error(actual,target):
 
 
 def command_for_reference(ref,err,model,feedback_on):
-    """Both arms have the SAME route-curvature feedforward, throttle and brake."""
+    """Both arms have the SAME route-curvature feedforward, throttle and brake.
+    
+    Converts reference motion and tracking error into vehicle commands"""
     row={'command_throttle':finite('throttle',ref['command_throttle']),
          'command_brake':finite('brake',ref['command_brake']),
          'command_steer_normalized':finite('route steer',ref['feedforward_steer_normalized'])}
@@ -113,6 +115,7 @@ def make_report(rows,status,reason,collisions,cleanup,obs,args,ref,pre,alignment
 
 def execute(args,obs,model,ref,geometry):
     # No CARLA access before reference/provenance/road checks have completed.
+    """Runs the actual low-speed CommonRoad-route tracking experiment"""
     route,road,lanelets,pose_at,project,rectangle=geometry
     carla,client,world,bp,wp_t,pre=b.preflight(args,obs,drive=True)
     original=world.get_settings();changed=False;ego=sensor=None

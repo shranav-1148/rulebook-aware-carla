@@ -73,7 +73,9 @@ def check_4eb_provenance(summary,route_path,map_path):
 
 
 def project_geometry(route,road,obs,model,pose_at,project,rectangle):
-    """Build 85 timed samples using ONLY route geometry and a declared speed hypothesis."""
+    """Build 85 timed samples using ONLY route geometry and a declared speed hypothesis.
+    
+    Creates a timed driving reference from the CommonRoad route and a proposed speed profile"""
     x0,y0=map(float,obs['body_center_cr_xy_m'])
     yaw0=finite('stable yaw',obs['yaw_cr_rad'])
     s0,d0,psi0=project(route,x0,y0)
@@ -141,6 +143,7 @@ def geometry_from_project(route_path,map_path):
 
 
 def generate(obs,model,model_path,route_path,map_path,summary_path,geometry=None):
+    """Validates the source geometry and assembles the complete reference"""
     summary=json.loads(Path(summary_path).read_text(encoding='utf-8'))
     check_4eb_provenance(summary,route_path,map_path)
     if geometry is None:geometry=geometry_from_project(route_path,map_path)

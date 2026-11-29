@@ -71,6 +71,8 @@ def command_from_error(reference_row,err,model):
 
     For positive CR lateral/yaw error, command positive CARLA steer to turn right.
     No changes to throttle/brake schedule, and no extrapolation above |0.08|.
+
+    Calculates steering correction based on position and heading error
     """
     gain=math.radians(finite('steering gain',model['front_wheel_signed_deg_per_normalized_steer']))
     sign=int(model['carla_command_to_commonroad_steering_sign'])
@@ -165,6 +167,7 @@ def summary_for_rows(rows,status,reason,collisions,model_sha,reference,obs,pre,c
 
 
 def execute(args,obs,reference,model):
+    """Runs the tracking experiment with safety monitoring"""
     carla,client,world,bp,wp_t,pre=b.preflight(args,obs,drive=True)
     original=world.get_settings()
     modified=False

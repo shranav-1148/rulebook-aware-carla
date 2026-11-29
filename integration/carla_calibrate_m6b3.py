@@ -157,6 +157,8 @@ def commanded_vehicle_control(carla, mode, throttle, steer, brake):
     """Explicit, temporary manual-first diagnostic. No vehicle physics mutation.
 
     For normal 'straight' / 'steering', preserve the previous automatic mode.
+
+    Constructs CARLA throttle/brake/steering commands using manual first gear
     """
     if mode not in ('straight', 'steering', 'manual_first', 'manual_steering'):
         raise ValueError('Unsupported control mode')
@@ -292,6 +294,8 @@ def kinematic_model_comparison(rows, wheelbase=ASSUMED_WHEELBASE_M):
     """Two sign hypotheses, using MEASURED speed as exogenous input.
 
     This tests steering/yaw geometry only; it is NOT an acceleration prediction.
+
+    Compares observed steering behavior against bicycle-model predictions
     """
     if len(rows)<2:
         return {'samples':len(rows),'sign_hypothesis_rmse_m':{}}
@@ -486,6 +490,7 @@ def _get_tick(world, *, timeout_s=10.):
 
 
 def drive(args, obs, mode):
+    """Executes the guarded acceleration, coasting, braking and steering experiments in CARLA"""
     carla,client,world,bp,wp_t,pre=preflight(args,obs,drive=True)
     screen=pre['static_prop_screen']
     print('MILESTONE 6B-3 PROP SCREEN: total=%s, allowed_distant_mesh=%s, nearby=%s, unexpected=%s, uninspectable=%s' %

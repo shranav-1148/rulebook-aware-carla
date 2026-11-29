@@ -73,6 +73,8 @@ def command_for_reference(ref, last, model, fit_doc, feedback_on):
     The same route curvature steering feedforward and nominal throttle/brake
     schedule are used in both modes. Corrections depend on previous measured
     speed, never a future CARLA observation. No simultaneous throttle/brake.
+
+    Adds bounded speed feedback to throttle and braking commands
     """
     raw=core_command_for_reference(ref, last, model)
     th, steer, br, ff=raw
@@ -182,6 +184,7 @@ def make_report(rows,status,reason,collisions,cleanup,obs,args,ref,pre,alignment
 
 def execute(args,obs,model,ref,geometry,fit_doc):
     # No CARLA access before reference/provenance/road checks have completed.
+    """Runs the speed-control experiment with motion safety checks"""
     route,road,lanelets,pose_at,project,rectangle=geometry
     carla,client,world,bp,wp_t,pre=b.preflight(args,obs,drive=True)
     original=world.get_settings();changed=False;ego=sensor=None

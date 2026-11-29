@@ -120,13 +120,16 @@ def validate_config(cfg):
 
 
 def kinematic_derivative(q, a, omega, wheelbase):
+    # defines the bicycle model
+    # state construction
     x, y, yaw, speed, steer = q
+    # state realization
     return (speed * math.cos(yaw), speed * math.sin(yaw),
             speed * math.tan(steer) / wheelbase, a, omega)
 
 
 def rk4_step(vehicle, a, steer_rate_deg_s, dt, wheelbase):
-    """Exact continuity between primitives; numerical RK4 inside each primitive."""
+    # Numerically moves the bicycle-model vehicle forward in time
     q = (vehicle.x, vehicle.y, vehicle.yaw, vehicle.v, vehicle.steer)
     omega = rad(steer_rate_deg_s)
     k1 = kinematic_derivative(q, a, omega, wheelbase)
@@ -199,6 +202,9 @@ def primitive(parent, accel, steer_rate, cfg, route, road, obstacle, prepared=No
     integrated rectangle against road & circular obstacle at every sample.
     R9 cost is soft obstacle CLEARANCE SHORTFALL of the rectangle boundary;
     R5 cost integrated squared signed centerline offset; R4 is action effort.
+
+    Generates a candidate motion, checks road/obstacle feasibility and calculates
+    R9, R5 and R4 proxy costs
     """
     prepared = prepared or prep(road)
     observation = Point(obstacle)
@@ -260,6 +266,9 @@ def select_diverse_candidates(candidates,cfg):
     One closest-to-bin-center representative per feature bin, then fair
     round-robin over station/offset groups if the unique-bin pool exceeds beam.
     This is a limited search, NOT complete or Pareto-optimal motion planning.
+
+    Implements beam pruning, retaining up to 200 or 400 diverse candidate states per 
+    step
     """
     winners={}
     for node in candidates:
@@ -295,6 +304,7 @@ def select_diverse_candidates(candidates,cfg):
 
 
 def build_motion_tree(route,road,cfg,start_station=0.0):
+    """Expands candidate motions over the planning horizon"""
     validate_config(cfg)
     if road.is_empty or not road.is_valid:
         raise ValueError('Road geometry invalid; do not silently repair map')
@@ -335,6 +345,7 @@ def build_motion_tree(route,road,cfg,start_station=0.0):
 
 
 def rank(node,profile,min_final_s):
+    # Defines safety-first versus corridor-first priority ordering
     c=node.costs
     # Preference: R9/R5, progress, comfort. Never use comfort before progress.
     if node.station < min_final_s-1e-8:
@@ -347,6 +358,7 @@ def rank(node,profile,min_final_s):
 
 
 def select_path(nodes,terminal_nodes,profile,min_final_s=0):
+    """Selects the best completed trajectory according to thart ordering"""
     eligible=[(rank(n,profile,min_final_s),n) for n in terminal_nodes]
     eligible=[item for item in eligible if item[0] is not None]
     if not eligible:

@@ -46,7 +46,9 @@ def point_error(a,start,ref):
 
 
 def select_command(baseline_row,last_error,model,feedback_enabled):
-    """Both arms use identical baseline throttle/brake/feedforward; only feedback changes."""
+    """Both arms use identical baseline throttle/brake/feedforward; only feedback changes.
+    
+    Selects steering commands with feedback enabled or disabled"""
     th,steer,br,ff,corr=old.command_from_error(baseline_row,last_error,model)
     if not feedback_enabled:
         steer=ff;corr=0.0
@@ -134,6 +136,8 @@ def summarize(rows,status,reason,collisions,cleanup,obs,model_path,trial,referen
 
 
 def execute(args,obs,trial,model,reference):
+
+    """Performs the controlled feedback comparison in CARLA"""
     carla,client,world,bp,wp_t,pre=b.preflight(args,obs,drive=True)
     original=world.get_settings()
     changed=False;ego=sensor=None
