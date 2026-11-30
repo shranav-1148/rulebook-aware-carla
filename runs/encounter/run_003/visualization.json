@@ -1,0 +1,30 @@
+{
+  "status": "completed",
+  "scenes": [
+    {
+      "scene": "overview",
+      "frames": 40
+    },
+    {
+      "scene": "safety_first",
+      "frames": 362
+    },
+    {
+      "scene": "corridor_first",
+      "frames": 362
+    }
+  ],
+  "cleanup": {
+    "video_closed": true,
+    "camera_destroyed": true,
+    "cone_destroyed": true,
+    "car_destroyed": true,
+    "spectator_restored": true,
+    "world_settings_restored": true
+  },
+  "physics_enabled": false,
+  "original_rulebook_used": false,
+  "illustrative_extension_m": 14.0,
+  "illustrative_extension_is_planned": false,
+  "video": "D:\\carla-rulebook\\runs\\encounter\\run_003\\trajectories.mp4"
+}

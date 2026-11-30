@@ -1,0 +1,256 @@
+"""Passive, stable CARLA scenario capture for the canonical planning pipeline.
+
+Creates two owned temporary actors; never drives them or advances CARLA ticks.
+Captures settled geometry in CommonRoad coordinates and saves a scenario JSON.
+"""
+from __future__ import annotations
+from dataclasses import dataclass,asdict
+from pathlib import Path
+import json
+import math
+from .project import load,SCENARIOS,assets
+from .geometry import route_projection
+from .planning import body_center,model_from_dict,State
+
+@dataclass(frozen=True)
+class StableLimits:
+    """Frozen dataclass containing thresholds that determine whether
+    two actors are sufficiently stable. 
+    Defines:
+    warmup_s: Minimum warm-up period before sampling
+    dwell_s: How long the actors must remain stable
+    min_samples: Minimum number of stable snapshots
+
+    Speed limits for the ego vehicle, cone and verticle movement
+    Maximum allowed position, cone-position and rotation shift
+    """
+    warmup_s:float=.6
+    dwell_s:float=.45
+    min_samples:int=8
+    max_vehicle_speed_mps:float=.05
+    max_vertical_speed_mps:float=.05
+    max_obstacle_speed_mps:float=.02
+    max_position_drift_m:float=.05
+    max_obstacle_drift_m:float=.02
+    max_rotation_drift_deg:float=1.
+
+class StableGate:
+    """State-ful stability detector"""
+
+
+    def __init__(self,limits=StableLimits()):
+        self.limits=limits;self.first=None;self.last_frame=None;self.last_t=None
+        self.anchor=None;self.begin=None;self.count=0
+
+
+    def update(self,frame,t,vehicle,obstacle):
+        """Receives a frame number, timetamp, vehicle snapshot, and obstacle snapshot
+        Rejects snapshots with a repeated frame or timestamp
+
+        """
+        # Rejects snapshots with repeated frame or timestamp
+        if self.last_frame is not None and (frame<=self.last_frame or t<=self.last_t):
+            raise RuntimeError('CARLA snapshot frame/time not increasing')
+        self.last_frame=frame;self.last_t=t
+
+
+        if self.first is None:self.first=t
+        c=self.limits
+        a=vehicle['velocity'];b=obstacle['velocity']
+
+        # Obtain speed and still condition
+        speed=math.hypot(a[0],a[1]);obj_speed=math.sqrt(sum(v*v for v in b))
+        still=(t-self.first>=c.warmup_s and speed<=c.max_vehicle_speed_mps and
+               abs(a[2])<=c.max_vertical_speed_mps and obj_speed<=c.max_obstacle_speed_mps)
+
+        # If anchor information is available
+        if self.anchor is not None:
+            # for every entry update distance, rotation and still condition
+            for obj,ref,max_dr in [(vehicle,self.anchor[0],c.max_position_drift_m),
+                                   (obstacle,self.anchor[1],c.max_obstacle_drift_m)]:
+                dist=math.sqrt(sum((x-y)**2 for x,y in zip(obj['xyz'],ref['xyz'])))
+                rot=abs((obj['yaw']-ref['yaw']+180)%360-180)
+                still=still and dist<=max_dr and rot<=c.max_rotation_drift_deg
+        # If not still then set begin, anchor and snapshot count to 1
+        if not still:self.begin=None;self.anchor=None;self.count=0
+        else:
+            # Else if begin is none set begin to current timestamp and set anchor
+            if self.begin is None:self.begin=t;self.anchor=(vehicle,obstacle)
+            self.count+=1
+        # Return once enough stable samples have accumulated for the configured dwell time
+        return self.count>=c.min_samples and self.begin is not None and t-self.begin>=c.dwell_s
+
+"""Snapshot measurement"""
+def measure_snapshot(snap,actor_id):
+    # Extracts a useful snapshot from a CARLA actor
+    # actor position as xyz, actor yaw angle, velocity as (x,y,z)
+    # Returns none if the actor is absent from the snapshot
+
+    a=snap.find(actor_id)
+    if a is None:return None
+    t=a.get_transform();v=a.get_velocity()
+    return {'xyz':(float(t.location.x),float(t.location.y),float(t.location.z)),
+            'yaw':float(t.rotation.yaw),
+            'velocity':(float(v.x),float(v.y),float(v.z))}
+
+
+"""CARLA Cetnering and CommonRoad Centering Functions"""
+def _body_center(actor_data,bbox):
+    # Transforms a CARLA bounding-box location into the actor's rotated world position
+    # Resulting in bounding-box center in CARLA/CommonRoad-compatible horizontal coordinates
+    a=math.radians(actor_data['yaw']);x,y,_=actor_data['xyz']
+    return (x+bbox.location.x*math.cos(a)-bbox.location.y*math.sin(a),
+            y+bbox.location.x*math.sin(a)+bbox.location.y*math.cos(a))
+
+
+def _bbox_polygon_cr(actor_data,bbox):
+    # Converts a CARLA actor bounding box into a four-point polygon
+
+    # Reads box extents, computes rotated box center, creates four corners around center
+    # Rotates corners by actor yaw, Flips CARLA Y coordinate into CommonRoad Y
+    a=math.radians(actor_data['yaw']);ex,ey=bbox.extent.x,bbox.extent.y
+    cx,cy=_body_center(actor_data,bbox)
+    pts=[]
+    for sx,sy in ((1,1),(1,-1),(-1,-1),(-1,1)):
+        lx,ly=sx*ex,sy*ey
+        x=cx+lx*math.cos(a)-ly*math.sin(a)
+        y=cy+lx*math.sin(a)+ly*math.cos(a)
+        pts.append([float(x),float(-y)])
+    return pts
+
+
+def _origin_from_center(cx,cy,yaw,bbox):
+    # Caculates an actor transform origin from a desired bounding-box center
+    # Reverses the boy-center transform so the requested final bounding-box center
+    # is placed correctly when the actor transform is assigned.
+
+    # Used to compensate for CARLA offsets in the vehicle's bounding box.
+    a=math.radians(yaw)
+    return cx-bbox.location.x*math.cos(a)+bbox.location.y*math.sin(a),\
+           cy-bbox.location.x*math.sin(a)-bbox.location.y*math.cos(a)
+
+
+
+"""CAPTURE"""
+
+def capture():
+    # Imports the CARLA Pyhton API and initializes a CARLA Client
+    from . import carla_view
+    try:import carla
+    except ImportError as exc:raise RuntimeError('CARLA 0.9.16 Python API is required') from exc
+
+    # Loads encounter scenario template and planning model
+    template=load('encounter');cfg=model_from_dict(template['model'])
+    route,_,_=assets()
+    default=template['start_state'];q=State(**default)
+    cx,cy=body_center(q,cfg)
+    ox,oy=template['obstacle_center_cr_xy_m']
+
+    # Verifies that the client and server are both CARLA 0.9.16
+    c=carla.Client('127.0.0.1',2000);c.set_timeout(12.)
+    if c.get_client_version().strip()!='0.9.16' or c.get_server_version().strip()!='0.9.16':
+        raise RuntimeError('CARLA 0.9.16 client/server required')
+
+    # Get active world and runs it preflight check
+    world=c.get_world();carla_view._preflight(world)
+    confirm=input('Capture will temporarily spawn a vehicle and cone (NO driving). Type YES to continue: ')
+    # Reuires user to type YES
+    if confirm!='YES':raise RuntimeError('Capture cancelled')
+
+    bps=world.get_blueprint_library();ego=cone=None
+    accepted=None;ok=False
+
+    try:
+        # Spawn temporary Tesla Model 3 and construction cone
+        ego_bp=bps.find('vehicle.tesla.model3');cone_bp=bps.find('static.prop.constructioncone')
+        yaw=-math.degrees(q.yaw)
+        p=carla.Location(x=cx,y=-cy,z=1.)
+        wp=world.get_map().get_waypoint(p)
+        if wp is None:raise RuntimeError('Cannot locate initial driving waypoint')
+        z=float(wp.transform.location.z)
+
+        # Position the vehicle and cone at the templae scenario coordinates
+        ego=world.try_spawn_actor(ego_bp,carla.Transform(carla.Location(cx,-cy,z+.5),carla.Rotation(yaw=yaw)))
+
+        if ego is None:raise RuntimeError('Vehicle spawn failed')
+
+        x,y=_origin_from_center(cx,-cy,yaw,ego.bounding_box)
+        ego.set_transform(carla.Transform(carla.Location(x,y,z+.5),carla.Rotation(yaw=yaw)))
+        obs_wp=world.get_map().get_waypoint(carla.Location(ox,-oy,0),project_to_road=True,lane_type=carla.LaneType.Driving)
+
+        if obs_wp is None:raise RuntimeError('No driving waypoint near obstacle')
+        cz=float(obs_wp.transform.location.z)
+        cone=world.try_spawn_actor(cone_bp,carla.Transform(carla.Location(ox,-oy,cz+3),carla.Rotation(yaw=0)))
+        if cone is None:raise RuntimeError('Cone spawn failed')
+        bbox=cone.bounding_box
+        if min(bbox.extent.x,bbox.extent.y,bbox.extent.z)<=0 or max(bbox.extent.x,bbox.extent.y,bbox.extent.z)>1:
+            raise RuntimeError('Unrecognized cone bounding box geometry')
+        cone.set_transform(carla.Transform(carla.Location(
+            ox-bbox.location.x,-oy-bbox.location.y,
+            cz+.02-(bbox.location.z-bbox.extent.z)),carla.Rotation(yaw=0)))
+
+        # Waits for world ticks and measures snapshots
+        # Uses StableGate to wait until both actors have settled
+        gate=StableGate();first=None
+        for _ in range(2500):
+            snap=world.wait_for_tick(12.)
+            if snap is None:raise RuntimeError('CARLA world tick timeout')
+            a=measure_snapshot(snap,ego.id);b=measure_snapshot(snap,cone.id)
+            if a is None or b is None:continue
+            if first is None:first=float(snap.timestamp.elapsed_seconds)
+            if gate.update(int(snap.frame),float(snap.timestamp.elapsed_seconds),a,b):
+                accepted={'frame':int(snap.frame),'vehicle':a,'obstacle':b};break
+            if float(snap.timestamp.elapsed_seconds)-first>8.:break
+
+        # Verify actor center match the requested positions, vehicle yas has not drifted
+        # and the vehicle handbrake is not unexpectedly enabled
+        if accepted is None:raise RuntimeError('Actors did not satisfy passive stability gate')
+        vehicle=accepted['vehicle'];obstacle=accepted['obstacle']
+        center=_body_center(vehicle,ego.bounding_box)
+        obs_center=_body_center(obstacle,cone.bounding_box)
+        if math.hypot(center[0]-cx,center[1]+cy)>.05 or math.hypot(obs_center[0]-ox,obs_center[1]+oy)>.02:
+            raise RuntimeError('Settled actor center does not match requested scenario')
+        actual_yaw=-math.radians(vehicle['yaw'])
+        expected_yaw=q.yaw
+        if abs((actual_yaw-expected_yaw+math.pi)%(2*math.pi)-math.pi)>math.radians(.5):
+            raise RuntimeError('Vehicle yaw drifted during settling')
+        if ego.get_control().hand_brake:raise RuntimeError('Unexpected handbrake during passive capture')
+        poly=_bbox_polygon_cr(obstacle,cone.bounding_box)
+        measured_s,_,_=route_projection(route,center[0],-center[1])
+        # Measures vehicle dimensions, vehicle rear or planning origin, cone center,
+        # cone polygon, observed CARLA frame
+
+        # Builds a scenario dictionary with captured from CARLA with True
+        data={'name':'captured','description':'Passively settled scenario observed from CARLA Town01',
+              'model':dict(template['model'],length_m=2.*ego.bounding_box.extent.x,
+                           width_m=2.*ego.bounding_box.extent.y),
+              'start_state':{'x':center[0]-.5*cfg.wheelbase_m*math.cos(actual_yaw),
+                             'y':-center[1]-.5*cfg.wheelbase_m*math.sin(actual_yaw),
+                             'yaw':actual_yaw,'v':0.0,'steer':0.0},
+              'min_progress_m':template['min_progress_m'],
+              'obstacle_center_cr_xy_m':[obs_center[0],-obs_center[1]],
+              'obstacle_polygon_cr_xy_m':poly,'hard_margin_m':template['hard_margin_m'],
+              'observed_frame':accepted['frame'],'captured_from_carla':True,
+              'geometry_limitations':['Bounding box is not verified collision mesh',
+                                      'A stopped initial state does not identify full drivetrain dynamics']}
+        ok=True
+    finally:
+        # Destroy both temporary actors, even if capture failes
+        clean=True
+        for actor in (cone,ego):
+            if actor is not None:
+                try:clean=bool(actor.destroy()) and clean
+                except Exception:clean=False
+        if not clean:raise RuntimeError('Capture cleanup failed; no scenario written')
+    if not ok:raise RuntimeError('No accepted observation')
+    for i in range(1,10000):
+        name=f'captured_{i:03d}'
+        target=SCENARIOS/(name+'.json')
+        if not target.exists():break
+    else:raise RuntimeError('All captured scenario names are used')
+    data['name']=name
+    # Write a uniquely named file
+    # Print and return the captured scenario name
+    target.write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8')
+    print('Created scenario:',name,'|',target)
+    return name

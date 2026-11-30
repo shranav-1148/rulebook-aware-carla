@@ -1,0 +1,85 @@
+{
+  "name": "encounter",
+  "description": "Eight-second obstacle encounter, beam 200",
+  "model": {
+    "dt_s": 1.0,
+    "horizon_steps": 8,
+    "integration_dt_s": 0.1,
+    "speed_initial_mps": 6.0,
+    "speed_min_mps": 0.0,
+    "speed_max_mps": 8.0,
+    "accelerations_mps2": [
+      -1.0,
+      0.0,
+      1.0
+    ],
+    "steering_rates_deg_s": [
+      -8.0,
+      -4.0,
+      0.0,
+      4.0,
+      8.0
+    ],
+    "max_abs_steering_deg": 25.0,
+    "wheelbase_m": 2.7,
+    "max_lateral_accel_mps2": 3.0,
+    "length_m": 4.791779518127441,
+    "width_m": 2.163450002670288,
+    "road_area_tolerance_m2": 1e-05,
+    "max_abs_route_offset_m": 2.5,
+    "max_abs_heading_error_deg": 35.0,
+    "obstacle_station_m": 21.0,
+    "obstacle_offset_m": -2.4,
+    "obstacle_radius_m": 0.65,
+    "clearance_margin_m": 1.6,
+    "station_bin_m": 2.0,
+    "lateral_bin_m": 0.25,
+    "heading_bin_deg": 5.0,
+    "speed_bin_mps": 1.0,
+    "steering_bin_deg": 4.0,
+    "beam_width": 200
+  },
+  "start_state": {
+    "x": 385.9408372188112,
+    "y": 1.9926189580905154,
+    "yaw": 3.1410602876878864,
+    "v": 0.0,
+    "steer": 0.0
+  },
+  "min_progress_m": 24.0,
+  "hard_margin_m": 0.1,
+  "obstacle_center_cr_xy_m": [
+    363.5922546386719,
+    4.404564857482909
+  ],
+  "obstacle_polygon_cr_xy_m": [
+    [
+      363.42022705078125,
+      4.232530117034912
+    ],
+    [
+      363.42022705078125,
+      4.576599597930908
+    ],
+    [
+      363.7642822265625,
+      4.576599597930908
+    ],
+    [
+      363.7642822265625,
+      4.232530117034912
+    ],
+    [
+      363.42022705078125,
+      4.232530117034912
+    ]
+  ],
+  "source_kind": "archived observed CARLA configuration; offline proxy candidate search",
+  "observed_frame": 967030,
+  "reference_lanelet_ids": [
+    38,
+    40,
+    58,
+    60
+  ]
+}
