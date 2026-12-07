@@ -1,0 +1,1442 @@
+[
+  {
+    "step": 0,
+    "solve_time_s": 2.338682503999962,
+    "sample_count": 214,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.08898138999938965,
+    "chosen_sample_id": 66,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.92
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 1,
+    "solve_time_s": 2.162270546000002,
+    "sample_count": 149,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05073809623718262,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.92
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 2,
+    "solve_time_s": 2.1297818969999867,
+    "sample_count": 149,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05634808540344238,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.92
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 3,
+    "solve_time_s": 2.0829699959999743,
+    "sample_count": 149,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05213642120361328,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.92
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 4,
+    "solve_time_s": 2.0450928409999847,
+    "sample_count": 149,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05106616020202637,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.92
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 5,
+    "solve_time_s": 2.001124372999982,
+    "sample_count": 149,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05413389205932617,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.92
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 6,
+    "solve_time_s": 2.081399186999988,
+    "sample_count": 149,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05910062789916992,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.92
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 7,
+    "solve_time_s": 1.9999923019999528,
+    "sample_count": 150,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05344700813293457,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.84
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 8,
+    "solve_time_s": 2.1519513499999903,
+    "sample_count": 151,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06391739845275879,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.84
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 9,
+    "solve_time_s": 2.023116504000029,
+    "sample_count": 152,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06089496612548828,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.84
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 10,
+    "solve_time_s": 2.1528884980000385,
+    "sample_count": 153,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05762982368469238,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.84
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 11,
+    "solve_time_s": 1.9862849780000147,
+    "sample_count": 153,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.053981781005859375,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.84
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 12,
+    "solve_time_s": 1.9543099459999667,
+    "sample_count": 152,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05261826515197754,
+    "chosen_sample_id": 2,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.84
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 13,
+    "solve_time_s": 1.8815340820000301,
+    "sample_count": 152,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05298113822937012,
+    "chosen_sample_id": 2,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.84
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 14,
+    "solve_time_s": 1.9123324159999697,
+    "sample_count": 152,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.0550689697265625,
+    "chosen_sample_id": 2,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.84
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 15,
+    "solve_time_s": 1.9622871340000074,
+    "sample_count": 152,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05321669578552246,
+    "chosen_sample_id": 2,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.84
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 16,
+    "solve_time_s": 1.9255100110000285,
+    "sample_count": 152,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.0545651912689209,
+    "chosen_sample_id": 2,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.84
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 17,
+    "solve_time_s": 1.9515455589999533,
+    "sample_count": 155,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05823850631713867,
+    "chosen_sample_id": 2,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.84
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 18,
+    "solve_time_s": 2.0317210609999847,
+    "sample_count": 155,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05630946159362793,
+    "chosen_sample_id": 2,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.84
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 19,
+    "solve_time_s": 1.9586627959999987,
+    "sample_count": 155,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05761528015136719,
+    "chosen_sample_id": 2,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.84
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 20,
+    "solve_time_s": 2.0345638800000074,
+    "sample_count": 156,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06055474281311035,
+    "chosen_sample_id": 2,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.84
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 21,
+    "solve_time_s": 2.2617500309999627,
+    "sample_count": 156,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06476330757141113,
+    "chosen_sample_id": 2,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.84
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 22,
+    "solve_time_s": 2.11683396899997,
+    "sample_count": 156,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05812478065490723,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.76
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 23,
+    "solve_time_s": 1.9138790469999662,
+    "sample_count": 156,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05399346351623535,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.76
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 24,
+    "solve_time_s": 1.883156538000037,
+    "sample_count": 156,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05968308448791504,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.76
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 25,
+    "solve_time_s": 2.0114690430000337,
+    "sample_count": 157,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.0585174560546875,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.76
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 26,
+    "solve_time_s": 1.9621401900000137,
+    "sample_count": 157,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05684232711791992,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.76
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 27,
+    "solve_time_s": 1.9031009899999844,
+    "sample_count": 159,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05829906463623047,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.76
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 28,
+    "solve_time_s": 1.9460150560000216,
+    "sample_count": 159,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.057300567626953125,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.76
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 29,
+    "solve_time_s": 2.053227622999998,
+    "sample_count": 159,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.057582855224609375,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.76
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 30,
+    "solve_time_s": 1.9671154849999652,
+    "sample_count": 160,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.07735776901245117,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.76
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 31,
+    "solve_time_s": 1.9781455570000048,
+    "sample_count": 160,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05925464630126953,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.76
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 32,
+    "solve_time_s": 1.8961529989999804,
+    "sample_count": 160,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.054643869400024414,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.76
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 33,
+    "solve_time_s": 1.8892035480000118,
+    "sample_count": 161,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05715441703796387,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.76
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 34,
+    "solve_time_s": 2.0328210810000087,
+    "sample_count": 161,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.059060096740722656,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.76
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 35,
+    "solve_time_s": 1.9226684679999835,
+    "sample_count": 161,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05902290344238281,
+    "chosen_sample_id": 3,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.76
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 36,
+    "solve_time_s": 1.9561080139999945,
+    "sample_count": 161,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06541705131530762,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.68
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 37,
+    "solve_time_s": 2.041340230000003,
+    "sample_count": 163,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06512618064880371,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.68
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 38,
+    "solve_time_s": 1.8843151119999675,
+    "sample_count": 163,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05633401870727539,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.68
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 39,
+    "solve_time_s": 2.0341709770000307,
+    "sample_count": 163,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.057521820068359375,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.68
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 40,
+    "solve_time_s": 1.896520823000003,
+    "sample_count": 164,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05925726890563965,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.68
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 41,
+    "solve_time_s": 1.9584298750000357,
+    "sample_count": 165,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05668783187866211,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.68
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 42,
+    "solve_time_s": 1.9310710690000406,
+    "sample_count": 165,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05852508544921875,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.68
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 43,
+    "solve_time_s": 1.9206280309999784,
+    "sample_count": 165,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05746293067932129,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.68
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 44,
+    "solve_time_s": 1.971778014999984,
+    "sample_count": 166,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06222128868103027,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.68
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 45,
+    "solve_time_s": 2.1347707570000125,
+    "sample_count": 166,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06086254119873047,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.68
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 46,
+    "solve_time_s": 1.9659286159999851,
+    "sample_count": 168,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05914735794067383,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.68
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 47,
+    "solve_time_s": 1.9486197720000291,
+    "sample_count": 168,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06106162071228027,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.68
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 48,
+    "solve_time_s": 1.9871215360000178,
+    "sample_count": 168,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.0614163875579834,
+    "chosen_sample_id": 1,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.68
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 49,
+    "solve_time_s": 1.9864523769999778,
+    "sample_count": 169,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05980825424194336,
+    "chosen_sample_id": 4,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.61
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 50,
+    "solve_time_s": 1.9489697129999968,
+    "sample_count": 170,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.0611419677734375,
+    "chosen_sample_id": 4,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.61
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 51,
+    "solve_time_s": 2.179993042000035,
+    "sample_count": 170,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06464576721191406,
+    "chosen_sample_id": 4,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.61
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 52,
+    "solve_time_s": 2.051018527999986,
+    "sample_count": 170,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.07083511352539062,
+    "chosen_sample_id": 4,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.61
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 53,
+    "solve_time_s": 2.03498573600001,
+    "sample_count": 170,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.0641946792602539,
+    "chosen_sample_id": 4,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.61
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 54,
+    "solve_time_s": 1.9542636569999559,
+    "sample_count": 171,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.0597996711730957,
+    "chosen_sample_id": 4,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.61
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 55,
+    "solve_time_s": 1.938813190000019,
+    "sample_count": 173,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06317973136901855,
+    "chosen_sample_id": 4,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.61
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 56,
+    "solve_time_s": 1.9661105829999883,
+    "sample_count": 174,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06193876266479492,
+    "chosen_sample_id": 4,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.61
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 57,
+    "solve_time_s": 1.9742357060000018,
+    "sample_count": 174,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.0660851001739502,
+    "chosen_sample_id": 4,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.61
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 58,
+    "solve_time_s": 2.2863067349999824,
+    "sample_count": 174,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06288456916809082,
+    "chosen_sample_id": 4,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.61
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 59,
+    "solve_time_s": 2.0259578850000253,
+    "sample_count": 175,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06280112266540527,
+    "chosen_sample_id": 4,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.61
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 60,
+    "solve_time_s": 1.8924288320000073,
+    "sample_count": 175,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06186509132385254,
+    "chosen_sample_id": 4,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.61
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 61,
+    "solve_time_s": 1.9019149599999992,
+    "sample_count": 175,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06388258934020996,
+    "chosen_sample_id": 4,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.61
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 62,
+    "solve_time_s": 1.944535980000012,
+    "sample_count": 174,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.07709693908691406,
+    "chosen_sample_id": 5,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.53
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 63,
+    "solve_time_s": 1.9464692149999792,
+    "sample_count": 176,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06148362159729004,
+    "chosen_sample_id": 5,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.53
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 64,
+    "solve_time_s": 1.9418387240000357,
+    "sample_count": 178,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06282448768615723,
+    "chosen_sample_id": 5,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.53
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 65,
+    "solve_time_s": 1.9324756620000016,
+    "sample_count": 178,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.0646820068359375,
+    "chosen_sample_id": 5,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.53
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 66,
+    "solve_time_s": 2.2500354830000333,
+    "sample_count": 179,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06413912773132324,
+    "chosen_sample_id": 5,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.53
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 67,
+    "solve_time_s": 2.0269759920000183,
+    "sample_count": 179,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.07015132904052734,
+    "chosen_sample_id": 5,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.53
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 68,
+    "solve_time_s": 2.0548710870000377,
+    "sample_count": 179,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.0668950080871582,
+    "chosen_sample_id": 5,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.53
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 69,
+    "solve_time_s": 1.9846464859999742,
+    "sample_count": 179,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.0646519660949707,
+    "chosen_sample_id": 5,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.53
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 70,
+    "solve_time_s": 1.9236898169999677,
+    "sample_count": 180,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06392073631286621,
+    "chosen_sample_id": 5,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.53
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 71,
+    "solve_time_s": 1.9424722910000014,
+    "sample_count": 181,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06474733352661133,
+    "chosen_sample_id": 5,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.53
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 72,
+    "solve_time_s": 1.9848302329999683,
+    "sample_count": 182,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06505155563354492,
+    "chosen_sample_id": 5,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.53
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 73,
+    "solve_time_s": 2.0185070960000076,
+    "sample_count": 185,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.07219958305358887,
+    "chosen_sample_id": 5,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.53
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 74,
+    "solve_time_s": 2.1238833780000164,
+    "sample_count": 185,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.07093524932861328,
+    "chosen_sample_id": 5,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.53
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 75,
+    "solve_time_s": 2.4069715709999855,
+    "sample_count": 185,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.07030606269836426,
+    "chosen_sample_id": 6,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.45
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 76,
+    "solve_time_s": 2.1267414690000237,
+    "sample_count": 185,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06764006614685059,
+    "chosen_sample_id": 6,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.45
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 77,
+    "solve_time_s": 2.04133090900001,
+    "sample_count": 185,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.07090330123901367,
+    "chosen_sample_id": 6,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.45
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 78,
+    "solve_time_s": 2.0049917160000064,
+    "sample_count": 185,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06364226341247559,
+    "chosen_sample_id": 6,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.45
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 79,
+    "solve_time_s": 1.9207317869999656,
+    "sample_count": 185,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06565999984741211,
+    "chosen_sample_id": 6,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.0,
+      "R7_Progress": 9.45
+    },
+    "obstacle_considered": true
+  }
+]

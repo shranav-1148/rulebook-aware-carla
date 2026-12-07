@@ -1,0 +1,3782 @@
+[
+  {
+    "step": 0,
+    "solve_time_s": 0.8957048009997379,
+    "post_selection_audit_time_s": 0.041565323999748216,
+    "sample_count": 190,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06255030632019043,
+    "chosen_sample_id": 79,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.92
+    },
+    "candidate_audit": {
+      "candidate_count": 190,
+      "non_dominated_ids": [
+        79
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 190,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 190,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 0,
+        "positive_r5": 0,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 0.0,
+        "min_r5": 0.0,
+        "max_r5": 0.0,
+        "tradeoff_pair_exists": false,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 1,
+    "solve_time_s": 0.9033540119999088,
+    "post_selection_audit_time_s": 9.092800064536277e-05,
+    "sample_count": 196,
+    "non_dominated_count": 5,
+    "rule_evaluation_time_s": 0.06091666221618652,
+    "chosen_sample_id": 60,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.92
+    },
+    "candidate_audit": {
+      "candidate_count": 196,
+      "non_dominated_ids": [
+        57,
+        58,
+        59,
+        60,
+        62
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 196,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 196,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 2,
+    "solve_time_s": 0.9535202099996241,
+    "post_selection_audit_time_s": 9.332400077255443e-05,
+    "sample_count": 196,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.06029844284057617,
+    "chosen_sample_id": 119,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.91
+    },
+    "candidate_audit": {
+      "candidate_count": 196,
+      "non_dominated_ids": [
+        119,
+        122
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 196,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 196,
+          "unevaluated": 0,
+          "positive": 11,
+          "max": 0.22
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 3,
+    "solve_time_s": 0.9433713039998111,
+    "post_selection_audit_time_s": 9.542800034978427e-05,
+    "sample_count": 205,
+    "non_dominated_count": 5,
+    "rule_evaluation_time_s": 0.06190061569213867,
+    "chosen_sample_id": 83,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.91
+    },
+    "candidate_audit": {
+      "candidate_count": 205,
+      "non_dominated_ids": [
+        81,
+        82,
+        83,
+        84,
+        87
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 205,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 205,
+          "unevaluated": 0,
+          "positive": 10,
+          "max": 0.22
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 4,
+    "solve_time_s": 0.9698717659994145,
+    "post_selection_audit_time_s": 9.495700032857712e-05,
+    "sample_count": 207,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.06423068046569824,
+    "chosen_sample_id": 85,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.9
+    },
+    "candidate_audit": {
+      "candidate_count": 207,
+      "non_dominated_ids": [
+        82,
+        85
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 207,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 207,
+          "unevaluated": 0,
+          "positive": 19,
+          "max": 0.48
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 5,
+    "solve_time_s": 0.8867142940016493,
+    "post_selection_audit_time_s": 0.040314638001291314,
+    "sample_count": 193,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05771970748901367,
+    "chosen_sample_id": 32,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.82
+    },
+    "candidate_audit": {
+      "candidate_count": 193,
+      "non_dominated_ids": [
+        32
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 193,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 193,
+          "unevaluated": 0,
+          "positive": 21,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 0,
+        "positive_r5": 21,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 0.0,
+        "min_r5": 0.0,
+        "max_r5": 0.75,
+        "tradeoff_pair_exists": false,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 6,
+    "solve_time_s": 0.9723023269998521,
+    "post_selection_audit_time_s": 9.15100008569425e-05,
+    "sample_count": 201,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06185603141784668,
+    "chosen_sample_id": 23,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.82
+    },
+    "candidate_audit": {
+      "candidate_count": 201,
+      "non_dominated_ids": [
+        23
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 201,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 201,
+          "unevaluated": 0,
+          "positive": 18,
+          "max": 0.48
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 7,
+    "solve_time_s": 0.9251623619984457,
+    "post_selection_audit_time_s": 9.302299986302387e-05,
+    "sample_count": 203,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.060271263122558594,
+    "chosen_sample_id": 146,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.81
+    },
+    "candidate_audit": {
+      "candidate_count": 203,
+      "non_dominated_ids": [
+        142,
+        146
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 203,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 203,
+          "unevaluated": 0,
+          "positive": 10,
+          "max": 0.22
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 8,
+    "solve_time_s": 0.9306744400000753,
+    "post_selection_audit_time_s": 9.246199988410808e-05,
+    "sample_count": 201,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.060407400131225586,
+    "chosen_sample_id": 34,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.79
+    },
+    "candidate_audit": {
+      "candidate_count": 201,
+      "non_dominated_ids": [
+        34
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 201,
+          "unevaluated": 0,
+          "positive": 2,
+          "max": 0.15
+        },
+        "R5_Corridor": {
+          "evaluated": 199,
+          "unevaluated": 2,
+          "positive": 18,
+          "max": 0.48
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 9,
+    "solve_time_s": 0.9790065540000796,
+    "post_selection_audit_time_s": 9.938599941961002e-05,
+    "sample_count": 206,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.061035871505737305,
+    "chosen_sample_id": 25,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.79
+    },
+    "candidate_audit": {
+      "candidate_count": 206,
+      "non_dominated_ids": [
+        25,
+        30
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 206,
+          "unevaluated": 0,
+          "positive": 7,
+          "max": 0.55
+        },
+        "R5_Corridor": {
+          "evaluated": 199,
+          "unevaluated": 7,
+          "positive": 20,
+          "max": 0.48
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 10,
+    "solve_time_s": 0.9565062849997048,
+    "post_selection_audit_time_s": 0.04373630199916079,
+    "sample_count": 211,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06302165985107422,
+    "chosen_sample_id": 86,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.78
+    },
+    "candidate_audit": {
+      "candidate_count": 211,
+      "non_dominated_ids": [
+        86
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 211,
+          "unevaluated": 0,
+          "positive": 19,
+          "max": 1.06
+        },
+        "R5_Corridor": {
+          "evaluated": 192,
+          "unevaluated": 19,
+          "positive": 11,
+          "max": 0.22
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 19,
+        "positive_r5": 11,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 1.06,
+        "min_r5": 0.0,
+        "max_r5": 0.22,
+        "tradeoff_pair_exists": true,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 11,
+    "solve_time_s": 0.939675673000238,
+    "post_selection_audit_time_s": 9.958500049833674e-05,
+    "sample_count": 208,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.061200618743896484,
+    "chosen_sample_id": 149,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.77
+    },
+    "candidate_audit": {
+      "candidate_count": 208,
+      "non_dominated_ids": [
+        149
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 208,
+          "unevaluated": 0,
+          "positive": 24,
+          "max": 1.08
+        },
+        "R5_Corridor": {
+          "evaluated": 184,
+          "unevaluated": 24,
+          "positive": 20,
+          "max": 0.48
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 12,
+    "solve_time_s": 0.9983755839984951,
+    "post_selection_audit_time_s": 0.00011257100049988367,
+    "sample_count": 205,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.06010174751281738,
+    "chosen_sample_id": 64,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.77
+    },
+    "candidate_audit": {
+      "candidate_count": 205,
+      "non_dominated_ids": [
+        64,
+        69
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 205,
+          "unevaluated": 0,
+          "positive": 33,
+          "max": 1.08
+        },
+        "R5_Corridor": {
+          "evaluated": 172,
+          "unevaluated": 33,
+          "positive": 22,
+          "max": 0.48
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 13,
+    "solve_time_s": 0.9612075629993342,
+    "post_selection_audit_time_s": 9.454600149183534e-05,
+    "sample_count": 211,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.06197619438171387,
+    "chosen_sample_id": 58,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.59
+    },
+    "candidate_audit": {
+      "candidate_count": 211,
+      "non_dominated_ids": [
+        58,
+        64
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 211,
+          "unevaluated": 0,
+          "positive": 51,
+          "max": 1.36
+        },
+        "R5_Corridor": {
+          "evaluated": 160,
+          "unevaluated": 51,
+          "positive": 12,
+          "max": 0.22
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 14,
+    "solve_time_s": 0.9723442710001109,
+    "post_selection_audit_time_s": 9.46870004554512e-05,
+    "sample_count": 214,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.060834646224975586,
+    "chosen_sample_id": 104,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.58
+    },
+    "candidate_audit": {
+      "candidate_count": 214,
+      "non_dominated_ids": [
+        98,
+        104
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 214,
+          "unevaluated": 0,
+          "positive": 61,
+          "max": 1.37
+        },
+        "R5_Corridor": {
+          "evaluated": 153,
+          "unevaluated": 61,
+          "positive": 12,
+          "max": 0.22
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 15,
+    "solve_time_s": 0.9487125510004262,
+    "post_selection_audit_time_s": 0.04435176399965712,
+    "sample_count": 214,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.060677289962768555,
+    "chosen_sample_id": 159,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.58
+    },
+    "candidate_audit": {
+      "candidate_count": 214,
+      "non_dominated_ids": [
+        159,
+        164
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 214,
+          "unevaluated": 0,
+          "positive": 72,
+          "max": 1.37
+        },
+        "R5_Corridor": {
+          "evaluated": 142,
+          "unevaluated": 72,
+          "positive": 12,
+          "max": 0.22
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 72,
+        "positive_r5": 12,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 1.37,
+        "min_r5": 0.0,
+        "max_r5": 0.22,
+        "tradeoff_pair_exists": true,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 16,
+    "solve_time_s": 1.0193680109987326,
+    "post_selection_audit_time_s": 8.967599933384918e-05,
+    "sample_count": 211,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05970311164855957,
+    "chosen_sample_id": 67,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.57
+    },
+    "candidate_audit": {
+      "candidate_count": 211,
+      "non_dominated_ids": [
+        67
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 211,
+          "unevaluated": 0,
+          "positive": 81,
+          "max": 1.4
+        },
+        "R5_Corridor": {
+          "evaluated": 130,
+          "unevaluated": 81,
+          "positive": 12,
+          "max": 0.22
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 17,
+    "solve_time_s": 0.9359991010005615,
+    "post_selection_audit_time_s": 0.00020687699907284696,
+    "sample_count": 209,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.0596470832824707,
+    "chosen_sample_id": 69,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.73
+    },
+    "candidate_audit": {
+      "candidate_count": 209,
+      "non_dominated_ids": [
+        69
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 209,
+          "unevaluated": 0,
+          "positive": 90,
+          "max": 1.42
+        },
+        "R5_Corridor": {
+          "evaluated": 119,
+          "unevaluated": 90,
+          "positive": 12,
+          "max": 0.22
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 18,
+    "solve_time_s": 0.9707019460001902,
+    "post_selection_audit_time_s": 9.023700113175437e-05,
+    "sample_count": 207,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.057444095611572266,
+    "chosen_sample_id": 180,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.72
+    },
+    "candidate_audit": {
+      "candidate_count": 207,
+      "non_dominated_ids": [
+        180
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 207,
+          "unevaluated": 0,
+          "positive": 85,
+          "max": 1.16
+        },
+        "R5_Corridor": {
+          "evaluated": 122,
+          "unevaluated": 85,
+          "positive": 23,
+          "max": 0.48
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 19,
+    "solve_time_s": 0.9944597410012648,
+    "post_selection_audit_time_s": 9.385500015923753e-05,
+    "sample_count": 218,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06088757514953613,
+    "chosen_sample_id": 188,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.55
+    },
+    "candidate_audit": {
+      "candidate_count": 218,
+      "non_dominated_ids": [
+        188
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 218,
+          "unevaluated": 0,
+          "positive": 91,
+          "max": 1.17
+        },
+        "R5_Corridor": {
+          "evaluated": 127,
+          "unevaluated": 91,
+          "positive": 33,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 20,
+    "solve_time_s": 0.9313263229996664,
+    "post_selection_audit_time_s": 0.04167925899855618,
+    "sample_count": 204,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.057961463928222656,
+    "chosen_sample_id": 121,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.54
+    },
+    "candidate_audit": {
+      "candidate_count": 204,
+      "non_dominated_ids": [
+        121
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 204,
+          "unevaluated": 0,
+          "positive": 83,
+          "max": 0.9
+        },
+        "R5_Corridor": {
+          "evaluated": 121,
+          "unevaluated": 83,
+          "positive": 34,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 83,
+        "positive_r5": 34,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 0.9,
+        "min_r5": 0.0,
+        "max_r5": 0.75,
+        "tradeoff_pair_exists": true,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 21,
+    "solve_time_s": 1.0250301169999148,
+    "post_selection_audit_time_s": 0.00010773199937830213,
+    "sample_count": 204,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.058536529541015625,
+    "chosen_sample_id": 142,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.53
+    },
+    "candidate_audit": {
+      "candidate_count": 204,
+      "non_dominated_ids": [
+        142
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 204,
+          "unevaluated": 0,
+          "positive": 86,
+          "max": 0.91
+        },
+        "R5_Corridor": {
+          "evaluated": 118,
+          "unevaluated": 86,
+          "positive": 36,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 22,
+    "solve_time_s": 0.9321307040008833,
+    "post_selection_audit_time_s": 9.612899884814397e-05,
+    "sample_count": 203,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05975794792175293,
+    "chosen_sample_id": 70,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.52
+    },
+    "candidate_audit": {
+      "candidate_count": 203,
+      "non_dominated_ids": [
+        70
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 203,
+          "unevaluated": 0,
+          "positive": 91,
+          "max": 0.93
+        },
+        "R5_Corridor": {
+          "evaluated": 112,
+          "unevaluated": 91,
+          "positive": 36,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 23,
+    "solve_time_s": 0.9535414570000285,
+    "post_selection_audit_time_s": 9.073799992620479e-05,
+    "sample_count": 204,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.057584285736083984,
+    "chosen_sample_id": 61,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.52
+    },
+    "candidate_audit": {
+      "candidate_count": 204,
+      "non_dominated_ids": [
+        61
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 204,
+          "unevaluated": 0,
+          "positive": 95,
+          "max": 0.95
+        },
+        "R5_Corridor": {
+          "evaluated": 109,
+          "unevaluated": 95,
+          "positive": 38,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 24,
+    "solve_time_s": 0.9521284220008965,
+    "post_selection_audit_time_s": 9.092899927054532e-05,
+    "sample_count": 210,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.060503244400024414,
+    "chosen_sample_id": 175,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.51
+    },
+    "candidate_audit": {
+      "candidate_count": 210,
+      "non_dominated_ids": [
+        175
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 210,
+          "unevaluated": 0,
+          "positive": 97,
+          "max": 0.97
+        },
+        "R5_Corridor": {
+          "evaluated": 113,
+          "unevaluated": 97,
+          "positive": 43,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 25,
+    "solve_time_s": 0.9647984120001638,
+    "post_selection_audit_time_s": 0.04398998299984669,
+    "sample_count": 214,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06041288375854492,
+    "chosen_sample_id": 92,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.5
+    },
+    "candidate_audit": {
+      "candidate_count": 214,
+      "non_dominated_ids": [
+        92
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 214,
+          "unevaluated": 0,
+          "positive": 99,
+          "max": 1.0
+        },
+        "R5_Corridor": {
+          "evaluated": 115,
+          "unevaluated": 99,
+          "positive": 47,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 99,
+        "positive_r5": 47,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 1.0,
+        "min_r5": 0.0,
+        "max_r5": 1.02,
+        "tradeoff_pair_exists": true,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 26,
+    "solve_time_s": 0.9622122919990943,
+    "post_selection_audit_time_s": 9.151999984169379e-05,
+    "sample_count": 214,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.06072497367858887,
+    "chosen_sample_id": 69,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.49
+    },
+    "candidate_audit": {
+      "candidate_count": 214,
+      "non_dominated_ids": [
+        68,
+        69
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 214,
+          "unevaluated": 0,
+          "positive": 98,
+          "max": 1.02
+        },
+        "R5_Corridor": {
+          "evaluated": 116,
+          "unevaluated": 98,
+          "positive": 48,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 27,
+    "solve_time_s": 1.1028534100005345,
+    "post_selection_audit_time_s": 9.945499914465472e-05,
+    "sample_count": 217,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.06031441688537598,
+    "chosen_sample_id": 74,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.48
+    },
+    "candidate_audit": {
+      "candidate_count": 217,
+      "non_dominated_ids": [
+        73,
+        74
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 217,
+          "unevaluated": 0,
+          "positive": 97,
+          "max": 1.05
+        },
+        "R5_Corridor": {
+          "evaluated": 120,
+          "unevaluated": 97,
+          "positive": 49,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 28,
+    "solve_time_s": 0.993692275000285,
+    "post_selection_audit_time_s": 0.00010407499939901754,
+    "sample_count": 216,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.060132503509521484,
+    "chosen_sample_id": 186,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.47
+    },
+    "candidate_audit": {
+      "candidate_count": 216,
+      "non_dominated_ids": [
+        185,
+        186
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 216,
+          "unevaluated": 0,
+          "positive": 94,
+          "max": 1.06
+        },
+        "R5_Corridor": {
+          "evaluated": 122,
+          "unevaluated": 94,
+          "positive": 50,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 29,
+    "solve_time_s": 0.9787751639996713,
+    "post_selection_audit_time_s": 0.0001004170007945504,
+    "sample_count": 218,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.059625864028930664,
+    "chosen_sample_id": 186,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.47
+    },
+    "candidate_audit": {
+      "candidate_count": 218,
+      "non_dominated_ids": [
+        186,
+        187
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 218,
+          "unevaluated": 0,
+          "positive": 92,
+          "max": 1.04
+        },
+        "R5_Corridor": {
+          "evaluated": 126,
+          "unevaluated": 92,
+          "positive": 53,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 30,
+    "solve_time_s": 0.9769433179990301,
+    "post_selection_audit_time_s": 0.044015117000526516,
+    "sample_count": 217,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.0607149600982666,
+    "chosen_sample_id": 125,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.46
+    },
+    "candidate_audit": {
+      "candidate_count": 217,
+      "non_dominated_ids": [
+        125,
+        126
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 217,
+          "unevaluated": 0,
+          "positive": 90,
+          "max": 1.02
+        },
+        "R5_Corridor": {
+          "evaluated": 127,
+          "unevaluated": 90,
+          "positive": 53,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 90,
+        "positive_r5": 53,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 1.02,
+        "min_r5": 0.0,
+        "max_r5": 1.02,
+        "tradeoff_pair_exists": true,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 31,
+    "solve_time_s": 1.00622328999998,
+    "post_selection_audit_time_s": 0.000100508001196431,
+    "sample_count": 218,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.0647437572479248,
+    "chosen_sample_id": 102,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.44
+    },
+    "candidate_audit": {
+      "candidate_count": 218,
+      "non_dominated_ids": [
+        102,
+        103
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 218,
+          "unevaluated": 0,
+          "positive": 81,
+          "max": 0.98
+        },
+        "R5_Corridor": {
+          "evaluated": 137,
+          "unevaluated": 81,
+          "positive": 53,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 32,
+    "solve_time_s": 0.9949447899998631,
+    "post_selection_audit_time_s": 9.80829991021892e-05,
+    "sample_count": 218,
+    "non_dominated_count": 3,
+    "rule_evaluation_time_s": 0.0616755485534668,
+    "chosen_sample_id": 109,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.43
+    },
+    "candidate_audit": {
+      "candidate_count": 218,
+      "non_dominated_ids": [
+        102,
+        103,
+        109
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 218,
+          "unevaluated": 0,
+          "positive": 71,
+          "max": 0.93
+        },
+        "R5_Corridor": {
+          "evaluated": 147,
+          "unevaluated": 71,
+          "positive": 53,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 33,
+    "solve_time_s": 1.0199192359996232,
+    "post_selection_audit_time_s": 0.00011774099948524963,
+    "sample_count": 225,
+    "non_dominated_count": 4,
+    "rule_evaluation_time_s": 0.06346487998962402,
+    "chosen_sample_id": 127,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.42
+    },
+    "candidate_audit": {
+      "candidate_count": 225,
+      "non_dominated_ids": [
+        121,
+        122,
+        123,
+        127
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 225,
+          "unevaluated": 0,
+          "positive": 77,
+          "max": 1.1
+        },
+        "R5_Corridor": {
+          "evaluated": 148,
+          "unevaluated": 77,
+          "positive": 45,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 34,
+    "solve_time_s": 1.1527820580013213,
+    "post_selection_audit_time_s": 0.00011069799984397832,
+    "sample_count": 226,
+    "non_dominated_count": 5,
+    "rule_evaluation_time_s": 0.06333351135253906,
+    "chosen_sample_id": 122,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.41
+    },
+    "candidate_audit": {
+      "candidate_count": 226,
+      "non_dominated_ids": [
+        122,
+        123,
+        124,
+        125,
+        129
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 226,
+          "unevaluated": 0,
+          "positive": 72,
+          "max": 1.04
+        },
+        "R5_Corridor": {
+          "evaluated": 154,
+          "unevaluated": 72,
+          "positive": 43,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 35,
+    "solve_time_s": 1.02170396099973,
+    "post_selection_audit_time_s": 0.04632526099885581,
+    "sample_count": 231,
+    "non_dominated_count": 5,
+    "rule_evaluation_time_s": 0.06471514701843262,
+    "chosen_sample_id": 134,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.4
+    },
+    "candidate_audit": {
+      "candidate_count": 231,
+      "non_dominated_ids": [
+        127,
+        128,
+        129,
+        130,
+        134
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 231,
+          "unevaluated": 0,
+          "positive": 72,
+          "max": 0.96
+        },
+        "R5_Corridor": {
+          "evaluated": 159,
+          "unevaluated": 72,
+          "positive": 43,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 72,
+        "positive_r5": 43,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 0.96,
+        "min_r5": 0.0,
+        "max_r5": 0.75,
+        "tradeoff_pair_exists": true,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 36,
+    "solve_time_s": 1.047882873999697,
+    "post_selection_audit_time_s": 0.0001135340007749619,
+    "sample_count": 239,
+    "non_dominated_count": 5,
+    "rule_evaluation_time_s": 0.06633853912353516,
+    "chosen_sample_id": 129,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.39
+    },
+    "candidate_audit": {
+      "candidate_count": 239,
+      "non_dominated_ids": [
+        126,
+        127,
+        128,
+        129,
+        133
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 239,
+          "unevaluated": 0,
+          "positive": 80,
+          "max": 1.06
+        },
+        "R5_Corridor": {
+          "evaluated": 159,
+          "unevaluated": 80,
+          "positive": 42,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 37,
+    "solve_time_s": 1.0550473059993237,
+    "post_selection_audit_time_s": 0.0001949439993040869,
+    "sample_count": 227,
+    "non_dominated_count": 5,
+    "rule_evaluation_time_s": 0.06929540634155273,
+    "chosen_sample_id": 137,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.38
+    },
+    "candidate_audit": {
+      "candidate_count": 227,
+      "non_dominated_ids": [
+        135,
+        136,
+        137,
+        138,
+        142
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 227,
+          "unevaluated": 0,
+          "positive": 63,
+          "max": 0.79
+        },
+        "R5_Corridor": {
+          "evaluated": 164,
+          "unevaluated": 63,
+          "positive": 44,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 38,
+    "solve_time_s": 1.1796573030005675,
+    "post_selection_audit_time_s": 0.00012441400031093508,
+    "sample_count": 238,
+    "non_dominated_count": 5,
+    "rule_evaluation_time_s": 0.07317829132080078,
+    "chosen_sample_id": 139,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.37
+    },
+    "candidate_audit": {
+      "candidate_count": 238,
+      "non_dominated_ids": [
+        138,
+        139,
+        140,
+        141,
+        146
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 238,
+          "unevaluated": 0,
+          "positive": 60,
+          "max": 0.68
+        },
+        "R5_Corridor": {
+          "evaluated": 178,
+          "unevaluated": 60,
+          "positive": 55,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 39,
+    "solve_time_s": 1.1718386259999534,
+    "post_selection_audit_time_s": 0.00013327199849300086,
+    "sample_count": 240,
+    "non_dominated_count": 5,
+    "rule_evaluation_time_s": 0.07559895515441895,
+    "chosen_sample_id": 142,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.36
+    },
+    "candidate_audit": {
+      "candidate_count": 240,
+      "non_dominated_ids": [
+        140,
+        141,
+        142,
+        143,
+        148
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 240,
+          "unevaluated": 0,
+          "positive": 61,
+          "max": 0.61
+        },
+        "R5_Corridor": {
+          "evaluated": 179,
+          "unevaluated": 61,
+          "positive": 55,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 40,
+    "solve_time_s": 1.10597320800116,
+    "post_selection_audit_time_s": 0.04813941300017177,
+    "sample_count": 239,
+    "non_dominated_count": 5,
+    "rule_evaluation_time_s": 0.06723952293395996,
+    "chosen_sample_id": 126,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.35
+    },
+    "candidate_audit": {
+      "candidate_count": 239,
+      "non_dominated_ids": [
+        126,
+        127,
+        128,
+        129,
+        134
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 239,
+          "unevaluated": 0,
+          "positive": 55,
+          "max": 0.5
+        },
+        "R5_Corridor": {
+          "evaluated": 184,
+          "unevaluated": 55,
+          "positive": 57,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 55,
+        "positive_r5": 57,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 0.5,
+        "min_r5": 0.0,
+        "max_r5": 1.02,
+        "tradeoff_pair_exists": true,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 41,
+    "solve_time_s": 1.2087392689991248,
+    "post_selection_audit_time_s": 0.00010825299978023395,
+    "sample_count": 231,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.06703066825866699,
+    "chosen_sample_id": 127,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.34
+    },
+    "candidate_audit": {
+      "candidate_count": 231,
+      "non_dominated_ids": [
+        126,
+        127,
+        128,
+        129,
+        130,
+        134
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 231,
+          "unevaluated": 0,
+          "positive": 50,
+          "max": 0.44
+        },
+        "R5_Corridor": {
+          "evaluated": 181,
+          "unevaluated": 50,
+          "positive": 45,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 42,
+    "solve_time_s": 1.080189481999696,
+    "post_selection_audit_time_s": 0.00010412499977974221,
+    "sample_count": 243,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.06771278381347656,
+    "chosen_sample_id": 133,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.32
+    },
+    "candidate_audit": {
+      "candidate_count": 243,
+      "non_dominated_ids": [
+        129,
+        130,
+        131,
+        132,
+        133,
+        137
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 243,
+          "unevaluated": 0,
+          "positive": 56,
+          "max": 0.46
+        },
+        "R5_Corridor": {
+          "evaluated": 187,
+          "unevaluated": 56,
+          "positive": 44,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 43,
+    "solve_time_s": 1.077537540000776,
+    "post_selection_audit_time_s": 0.00010877400018216576,
+    "sample_count": 242,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.06754779815673828,
+    "chosen_sample_id": 142,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.31
+    },
+    "candidate_audit": {
+      "candidate_count": 242,
+      "non_dominated_ids": [
+        141,
+        142,
+        143,
+        144,
+        145,
+        150
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 242,
+          "unevaluated": 0,
+          "positive": 37,
+          "max": 0.25
+        },
+        "R5_Corridor": {
+          "evaluated": 205,
+          "unevaluated": 37,
+          "positive": 57,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 44,
+    "solve_time_s": 1.0577270800004044,
+    "post_selection_audit_time_s": 0.00010809299965330865,
+    "sample_count": 237,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.06840181350708008,
+    "chosen_sample_id": 145,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.3
+    },
+    "candidate_audit": {
+      "candidate_count": 237,
+      "non_dominated_ids": [
+        144,
+        145,
+        146,
+        147,
+        148,
+        152
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 237,
+          "unevaluated": 0,
+          "positive": 28,
+          "max": 0.18
+        },
+        "R5_Corridor": {
+          "evaluated": 209,
+          "unevaluated": 28,
+          "positive": 46,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 45,
+    "solve_time_s": 1.1114869140001247,
+    "post_selection_audit_time_s": 0.054989397000099416,
+    "sample_count": 247,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.07451629638671875,
+    "chosen_sample_id": 134,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.29
+    },
+    "candidate_audit": {
+      "candidate_count": 247,
+      "non_dominated_ids": [
+        133,
+        134,
+        135,
+        136,
+        137,
+        141
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 247,
+          "unevaluated": 0,
+          "positive": 32,
+          "max": 0.18
+        },
+        "R5_Corridor": {
+          "evaluated": 215,
+          "unevaluated": 32,
+          "positive": 44,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 32,
+        "positive_r5": 44,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 0.18,
+        "min_r5": 0.0,
+        "max_r5": 0.75,
+        "tradeoff_pair_exists": true,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 46,
+    "solve_time_s": 1.0899344380013645,
+    "post_selection_audit_time_s": 0.00011225100024603307,
+    "sample_count": 250,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.07110238075256348,
+    "chosen_sample_id": 140,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.28
+    },
+    "candidate_audit": {
+      "candidate_count": 250,
+      "non_dominated_ids": [
+        136,
+        137,
+        138,
+        139,
+        140,
+        144
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 250,
+          "unevaluated": 0,
+          "positive": 24,
+          "max": 0.1
+        },
+        "R5_Corridor": {
+          "evaluated": 226,
+          "unevaluated": 24,
+          "positive": 44,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 47,
+    "solve_time_s": 1.0608554979990004,
+    "post_selection_audit_time_s": 0.00011399499999242835,
+    "sample_count": 239,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.07035088539123535,
+    "chosen_sample_id": 137,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.27
+    },
+    "candidate_audit": {
+      "candidate_count": 239,
+      "non_dominated_ids": [
+        134,
+        135,
+        136,
+        137,
+        138,
+        142
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 239,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 239,
+          "unevaluated": 0,
+          "positive": 46,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 48,
+    "solve_time_s": 1.112303243999122,
+    "post_selection_audit_time_s": 0.00011543699838512111,
+    "sample_count": 248,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.07087254524230957,
+    "chosen_sample_id": 147,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.26
+    },
+    "candidate_audit": {
+      "candidate_count": 248,
+      "non_dominated_ids": [
+        147,
+        148,
+        149,
+        150,
+        151,
+        156
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 248,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 248,
+          "unevaluated": 0,
+          "positive": 57,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 49,
+    "solve_time_s": 1.1000450410010671,
+    "post_selection_audit_time_s": 0.00013220999971963465,
+    "sample_count": 254,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.07386136054992676,
+    "chosen_sample_id": 140,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.25
+    },
+    "candidate_audit": {
+      "candidate_count": 254,
+      "non_dominated_ids": [
+        140,
+        141,
+        142,
+        143,
+        144,
+        148
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 254,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 254,
+          "unevaluated": 0,
+          "positive": 45,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 50,
+    "solve_time_s": 1.3183666090008046,
+    "post_selection_audit_time_s": 0.04971984100120608,
+    "sample_count": 256,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.07442188262939453,
+    "chosen_sample_id": 136,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.24
+    },
+    "candidate_audit": {
+      "candidate_count": 256,
+      "non_dominated_ids": [
+        134,
+        135,
+        136,
+        137,
+        138,
+        142
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 256,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 256,
+          "unevaluated": 0,
+          "positive": 43,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 0,
+        "positive_r5": 43,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 0.0,
+        "min_r5": 0.0,
+        "max_r5": 0.75,
+        "tradeoff_pair_exists": false,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 51,
+    "solve_time_s": 1.1054420500004198,
+    "post_selection_audit_time_s": 0.00012184899969724938,
+    "sample_count": 248,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.0698707103729248,
+    "chosen_sample_id": 138,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.22
+    },
+    "candidate_audit": {
+      "candidate_count": 248,
+      "non_dominated_ids": [
+        134,
+        135,
+        136,
+        137,
+        138,
+        142
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 248,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 248,
+          "unevaluated": 0,
+          "positive": 43,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 52,
+    "solve_time_s": 1.1338007359991025,
+    "post_selection_audit_time_s": 0.00012425400018400978,
+    "sample_count": 268,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.07626008987426758,
+    "chosen_sample_id": 162,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.21
+    },
+    "candidate_audit": {
+      "candidate_count": 268,
+      "non_dominated_ids": [
+        159,
+        160,
+        161,
+        162,
+        163,
+        168
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 268,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 268,
+          "unevaluated": 0,
+          "positive": 57,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 53,
+    "solve_time_s": 1.096321077000539,
+    "post_selection_audit_time_s": 0.00011769199954869691,
+    "sample_count": 255,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.07082939147949219,
+    "chosen_sample_id": 154,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.2
+    },
+    "candidate_audit": {
+      "candidate_count": 255,
+      "non_dominated_ids": [
+        154,
+        155,
+        156,
+        157,
+        158,
+        163
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 255,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 255,
+          "unevaluated": 0,
+          "positive": 57,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 54,
+    "solve_time_s": 1.1026352440003393,
+    "post_selection_audit_time_s": 0.00011350400018272921,
+    "sample_count": 253,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.07203984260559082,
+    "chosen_sample_id": 154,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.19
+    },
+    "candidate_audit": {
+      "candidate_count": 253,
+      "non_dominated_ids": [
+        152,
+        153,
+        154,
+        155,
+        156,
+        160
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 253,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 253,
+          "unevaluated": 0,
+          "positive": 45,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 55,
+    "solve_time_s": 1.0976799399995798,
+    "post_selection_audit_time_s": 0.04978470900095999,
+    "sample_count": 253,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.07163262367248535,
+    "chosen_sample_id": 156,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.18
+    },
+    "candidate_audit": {
+      "candidate_count": 253,
+      "non_dominated_ids": [
+        152,
+        153,
+        154,
+        155,
+        156,
+        160
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 253,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 253,
+          "unevaluated": 0,
+          "positive": 45,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 0,
+        "positive_r5": 45,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 0.0,
+        "min_r5": 0.0,
+        "max_r5": 0.75,
+        "tradeoff_pair_exists": false,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 56,
+    "solve_time_s": 1.0984008830000676,
+    "post_selection_audit_time_s": 0.00015343199993367307,
+    "sample_count": 255,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.07184219360351562,
+    "chosen_sample_id": 157,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.17
+    },
+    "candidate_audit": {
+      "candidate_count": 255,
+      "non_dominated_ids": [
+        155,
+        156,
+        157,
+        158,
+        159,
+        164
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 255,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 255,
+          "unevaluated": 0,
+          "positive": 56,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 57,
+    "solve_time_s": 1.112745571999767,
+    "post_selection_audit_time_s": 0.00011882399849127978,
+    "sample_count": 257,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.07191705703735352,
+    "chosen_sample_id": 166,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.16
+    },
+    "candidate_audit": {
+      "candidate_count": 257,
+      "non_dominated_ids": [
+        157,
+        158,
+        159,
+        160,
+        161,
+        166
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 257,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 257,
+          "unevaluated": 0,
+          "positive": 50,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 58,
+    "solve_time_s": 1.1231001350006409,
+    "post_selection_audit_time_s": 0.00011759199878724758,
+    "sample_count": 253,
+    "non_dominated_count": 6,
+    "rule_evaluation_time_s": 0.07069706916809082,
+    "chosen_sample_id": 158,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.15
+    },
+    "candidate_audit": {
+      "candidate_count": 253,
+      "non_dominated_ids": [
+        158,
+        159,
+        160,
+        161,
+        162,
+        167
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 253,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 253,
+          "unevaluated": 0,
+          "positive": 43,
+          "max": 1.02
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 59,
+    "solve_time_s": 1.068606386999818,
+    "post_selection_audit_time_s": 0.00010898499931499828,
+    "sample_count": 235,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.0657801628112793,
+    "chosen_sample_id": 154,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.13
+    },
+    "candidate_audit": {
+      "candidate_count": 235,
+      "non_dominated_ids": [
+        154
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 235,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 235,
+          "unevaluated": 0,
+          "positive": 30,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 60,
+    "solve_time_s": 1.2959154000000126,
+    "post_selection_audit_time_s": 0.045431112999722245,
+    "sample_count": 227,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06483793258666992,
+    "chosen_sample_id": 151,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.12
+    },
+    "candidate_audit": {
+      "candidate_count": 227,
+      "non_dominated_ids": [
+        151
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 227,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 227,
+          "unevaluated": 0,
+          "positive": 19,
+          "max": 0.48
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 0,
+        "positive_r5": 19,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 0.0,
+        "min_r5": 0.0,
+        "max_r5": 0.48,
+        "tradeoff_pair_exists": false,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 61,
+    "solve_time_s": 0.9959618499997305,
+    "post_selection_audit_time_s": 9.962599870050326e-05,
+    "sample_count": 208,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.06259965896606445,
+    "chosen_sample_id": 144,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.11
+    },
+    "candidate_audit": {
+      "candidate_count": 208,
+      "non_dominated_ids": [
+        144
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 208,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 208,
+          "unevaluated": 0,
+          "positive": 10,
+          "max": 0.48
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 62,
+    "solve_time_s": 1.0183351739997306,
+    "post_selection_audit_time_s": 9.305300045525655e-05,
+    "sample_count": 211,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.059825897216796875,
+    "chosen_sample_id": 134,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.26
+    },
+    "candidate_audit": {
+      "candidate_count": 211,
+      "non_dominated_ids": [
+        134
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 211,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 211,
+          "unevaluated": 0,
+          "positive": 4,
+          "max": 0.22
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 63,
+    "solve_time_s": 0.9815542910000659,
+    "post_selection_audit_time_s": 8.685099965077825e-05,
+    "sample_count": 200,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.05706906318664551,
+    "chosen_sample_id": 120,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": 5.29
+    },
+    "candidate_audit": {
+      "candidate_count": 200,
+      "non_dominated_ids": [
+        120,
+        121
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 200,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 200,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 64,
+    "solve_time_s": 0.9783781890000682,
+    "post_selection_audit_time_s": 9.909499931382015e-05,
+    "sample_count": 195,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.05574178695678711,
+    "chosen_sample_id": 118,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.01,
+      "R7_Progress": null
+    },
+    "candidate_audit": {
+      "candidate_count": 195,
+      "non_dominated_ids": [
+        118
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 195,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 195,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 65,
+    "solve_time_s": 1.0033889949991135,
+    "post_selection_audit_time_s": 0.03738536099990597,
+    "sample_count": 191,
+    "non_dominated_count": 4,
+    "rule_evaluation_time_s": 0.06415367126464844,
+    "chosen_sample_id": 110,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.04,
+      "R7_Progress": 5.29
+    },
+    "candidate_audit": {
+      "candidate_count": 191,
+      "non_dominated_ids": [
+        108,
+        109,
+        110,
+        112
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 191,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 191,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 0,
+        "positive_r5": 0,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 0.0,
+        "min_r5": 0.0,
+        "max_r5": 0.0,
+        "tradeoff_pair_exists": false,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 66,
+    "solve_time_s": 1.0069196339991322,
+    "post_selection_audit_time_s": 0.00010652000128175132,
+    "sample_count": 197,
+    "non_dominated_count": 3,
+    "rule_evaluation_time_s": 0.06592845916748047,
+    "chosen_sample_id": 115,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.07,
+      "R7_Progress": 5.29
+    },
+    "candidate_audit": {
+      "candidate_count": 197,
+      "non_dominated_ids": [
+        113,
+        114,
+        115
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 197,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 197,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 67,
+    "solve_time_s": 0.9757687609999266,
+    "post_selection_audit_time_s": 8.438599979854189e-05,
+    "sample_count": 182,
+    "non_dominated_count": 3,
+    "rule_evaluation_time_s": 0.05292630195617676,
+    "chosen_sample_id": 108,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.07,
+      "R7_Progress": 5.29
+    },
+    "candidate_audit": {
+      "candidate_count": 182,
+      "non_dominated_ids": [
+        108,
+        109,
+        110
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 182,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 182,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 68,
+    "solve_time_s": 0.9417712730009953,
+    "post_selection_audit_time_s": 9.085900092031807e-05,
+    "sample_count": 181,
+    "non_dominated_count": 4,
+    "rule_evaluation_time_s": 0.052153825759887695,
+    "chosen_sample_id": 98,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.08,
+      "R7_Progress": 5.29
+    },
+    "candidate_audit": {
+      "candidate_count": 181,
+      "non_dominated_ids": [
+        96,
+        97,
+        98,
+        100
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 181,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 181,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 69,
+    "solve_time_s": 0.9588635890013393,
+    "post_selection_audit_time_s": 8.781299948168453e-05,
+    "sample_count": 185,
+    "non_dominated_count": 4,
+    "rule_evaluation_time_s": 0.05163407325744629,
+    "chosen_sample_id": 89,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.13,
+      "R7_Progress": 5.3
+    },
+    "candidate_audit": {
+      "candidate_count": 185,
+      "non_dominated_ids": [
+        88,
+        89,
+        90,
+        91
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 185,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 185,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 70,
+    "solve_time_s": 1.003567423000277,
+    "post_selection_audit_time_s": 0.037311526999474154,
+    "sample_count": 195,
+    "non_dominated_count": 4,
+    "rule_evaluation_time_s": 0.056761741638183594,
+    "chosen_sample_id": 91,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.13,
+      "R7_Progress": 5.31
+    },
+    "candidate_audit": {
+      "candidate_count": 195,
+      "non_dominated_ids": [
+        90,
+        91,
+        92,
+        93
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 195,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 195,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 0,
+        "positive_r5": 0,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 0.0,
+        "min_r5": 0.0,
+        "max_r5": 0.0,
+        "tradeoff_pair_exists": false,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 71,
+    "solve_time_s": 1.0578632310007379,
+    "post_selection_audit_time_s": 0.00010787200153572485,
+    "sample_count": 208,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.06365418434143066,
+    "chosen_sample_id": 96,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.12,
+      "R7_Progress": 5.32
+    },
+    "candidate_audit": {
+      "candidate_count": 208,
+      "non_dominated_ids": [
+        96,
+        97
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 208,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 208,
+          "unevaluated": 0,
+          "positive": 6,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 72,
+    "solve_time_s": 1.0504067769998073,
+    "post_selection_audit_time_s": 0.00010166999891225714,
+    "sample_count": 218,
+    "non_dominated_count": 3,
+    "rule_evaluation_time_s": 0.0637199878692627,
+    "chosen_sample_id": 103,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.13,
+      "R7_Progress": 5.33
+    },
+    "candidate_audit": {
+      "candidate_count": 218,
+      "non_dominated_ids": [
+        103,
+        104,
+        106
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 218,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 218,
+          "unevaluated": 0,
+          "positive": 17,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 73,
+    "solve_time_s": 1.0535957279989816,
+    "post_selection_audit_time_s": 0.00010531699990679044,
+    "sample_count": 229,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.06519222259521484,
+    "chosen_sample_id": 113,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.13,
+      "R7_Progress": 5.35
+    },
+    "candidate_audit": {
+      "candidate_count": 229,
+      "non_dominated_ids": [
+        110,
+        113
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 229,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 229,
+          "unevaluated": 0,
+          "positive": 24,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 74,
+    "solve_time_s": 1.0017886929999804,
+    "post_selection_audit_time_s": 0.00010167999971599784,
+    "sample_count": 215,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.06094861030578613,
+    "chosen_sample_id": 97,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.14,
+      "R7_Progress": 5.37
+    },
+    "candidate_audit": {
+      "candidate_count": 215,
+      "non_dominated_ids": [
+        93,
+        97
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 215,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 215,
+          "unevaluated": 0,
+          "positive": 29,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 75,
+    "solve_time_s": 1.0620488810000097,
+    "post_selection_audit_time_s": 0.04481211500024074,
+    "sample_count": 228,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.06674861907958984,
+    "chosen_sample_id": 98,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.15,
+      "R7_Progress": 5.4
+    },
+    "candidate_audit": {
+      "candidate_count": 228,
+      "non_dominated_ids": [
+        98,
+        102
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 228,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 228,
+          "unevaluated": 0,
+          "positive": 31,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 0,
+        "positive_r5": 31,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 0.0,
+        "min_r5": 0.0,
+        "max_r5": 0.75,
+        "tradeoff_pair_exists": false,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 76,
+    "solve_time_s": 1.287584039999274,
+    "post_selection_audit_time_s": 9.84029993560398e-05,
+    "sample_count": 217,
+    "non_dominated_count": 3,
+    "rule_evaluation_time_s": 0.06333756446838379,
+    "chosen_sample_id": 90,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.15,
+      "R7_Progress": 5.42
+    },
+    "candidate_audit": {
+      "candidate_count": 217,
+      "non_dominated_ids": [
+        90,
+        94,
+        101
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 217,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 217,
+          "unevaluated": 0,
+          "positive": 30,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 77,
+    "solve_time_s": 0.9890222689991788,
+    "post_selection_audit_time_s": 0.00013945399950898718,
+    "sample_count": 206,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.08309412002563477,
+    "chosen_sample_id": 103,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.14,
+      "R7_Progress": 5.45
+    },
+    "candidate_audit": {
+      "candidate_count": 206,
+      "non_dominated_ids": [
+        103,
+        109
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 206,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 206,
+          "unevaluated": 0,
+          "positive": 30,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 78,
+    "solve_time_s": 0.9724503650013503,
+    "post_selection_audit_time_s": 9.297200085711665e-05,
+    "sample_count": 197,
+    "non_dominated_count": 2,
+    "rule_evaluation_time_s": 0.05689382553100586,
+    "chosen_sample_id": 79,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.14,
+      "R7_Progress": 5.48
+    },
+    "candidate_audit": {
+      "candidate_count": 197,
+      "non_dominated_ids": [
+        79,
+        84
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 197,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 197,
+          "unevaluated": 0,
+          "positive": 30,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": false
+    },
+    "obstacle_considered": true
+  },
+  {
+    "step": 79,
+    "solve_time_s": 0.9461358930002461,
+    "post_selection_audit_time_s": 0.03801266299888084,
+    "sample_count": 191,
+    "non_dominated_count": 1,
+    "rule_evaluation_time_s": 0.055312395095825195,
+    "chosen_sample_id": 76,
+    "costs": {
+      "R1_Collision_Avoidance": 0.0,
+      "R8_Road_Boundaries": 0.0,
+      "R6_Simple_Speed_Limit": 0.0,
+      "R9_Safety_Distance": 0.0,
+      "R5_Corridor": 0.0,
+      "R4_Comfort": 0.14,
+      "R7_Progress": null
+    },
+    "candidate_audit": {
+      "candidate_count": 191,
+      "non_dominated_ids": [
+        76
+      ],
+      "cached_rule_evaluations": {
+        "R9_Safety_Distance": {
+          "evaluated": 191,
+          "unevaluated": 0,
+          "positive": 0,
+          "max": 0.0
+        },
+        "R5_Corridor": {
+          "evaluated": 191,
+          "unevaluated": 0,
+          "positive": 29,
+          "max": 0.75
+        }
+      },
+      "full_r9_r5_evaluation": true,
+      "r9_r5_candidates": {
+        "positive_r9": 0,
+        "positive_r5": 29,
+        "positive_both": 0,
+        "min_r9": 0.0,
+        "max_r9": 0.0,
+        "min_r5": 0.0,
+        "max_r5": 0.75,
+        "tradeoff_pair_exists": false,
+        "non_dominated_positive_r9": 0,
+        "non_dominated_positive_r5": 0,
+        "examples": {
+          "minimum_r9": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          },
+          "minimum_r5": {
+            "id": 0,
+            "r9": 0.0,
+            "r5": 0.0
+          }
+        }
+      }
+    },
+    "obstacle_considered": true
+  }
+]

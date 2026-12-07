@@ -1,0 +1,64 @@
+{
+  "status": "failed",
+  "scenario": "tradeoff",
+  "planner": "original upstream CommonRoad RPPSolver",
+  "original_rulebook_planner_used": false,
+  "actual_carla_driving": false,
+  "source_hashes": {
+    "route_sha256": "2de19d8ba7d2d3ecbb939851df26cecaa1dbc744879493192f9c9cc82a98eca9",
+    "map_sha256": "ec39bef27dea672bf05a6ad70cf437f38370c0963ad297a3fdde2a2bfac1cdfb"
+  },
+  "scenario_sha256": "4e34842116bdfcc0c289d83bb6a0a49d1f9b0ad16b9e650f8d3182dbc99eeef5",
+  "upstream_repository": "/home/shranav/commonroad-rb-planner",
+  "upstream_git_commit": "ee0673858b0fbe3304a16b31a6cc6582b18f0083",
+  "scenario_options": {
+    "steps": 80,
+    "required_samples": 100,
+    "planning_horizon_steps": 30,
+    "dt_s": 0.1,
+    "seed": 0,
+    "goal_ahead_m": 45.0,
+    "goal_length_m": 6.0,
+    "goal_width_m": 3.0,
+    "goal_time_step": 150
+  },
+  "obstacle_adapter": {
+    "source": "measured static CARLA construction cone polygon",
+    "surrogate_commonroad_type": "PARKED_VEHICLE",
+    "why": "Original upstream obstacle prediction accepts vehicle-like types only",
+    "approximation": "axis-aligned bounding rectangle without hard-margin inflation",
+    "rectangle": {
+      "center": [
+        363.5914535497233,
+        2.9045651334698377
+      ],
+      "length_m": 0.34405517578125,
+      "width_m": 0.3440694808959961,
+      "yaw_rad": 0.0
+    }
+  },
+  "generated_goal": {
+    "station_m": 45.0,
+    "x": 339.59100640713797,
+    "y": 2.0173628340164793,
+    "yaw_rad": 3.141060655020383,
+    "length_m": 6.0,
+    "width_m": 3.0,
+    "time_step": 150
+  },
+  "initial_speed_mps": 4.0,
+  "upstream_rule_parameters": {
+    "corridor_width_m": 2.0,
+    "corridor_positive_boundary_m": 1.0,
+    "safety_distance_m": 1.6,
+    "r5_one_sided_positive_offset": true
+  },
+  "upstream_vehicle_model": {
+    "type": "CommonRoad BMW 320i (ID=2) defaults",
+    "length_m": 4.508,
+    "width_m": 1.61,
+    "rear_axle_to_center_m": 1.4227170936
+  },
+  "error_type": "Warning",
+  "error": "No feasible trajectory sampled! Try to increase num_sampling_levels or nof_required_samples."
+}

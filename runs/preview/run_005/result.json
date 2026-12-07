@@ -1,0 +1,120 @@
+{
+  "status": "complete",
+  "scenario": "preview",
+  "planner": "original upstream CommonRoad RPPSolver",
+  "original_rulebook_planner_used": true,
+  "actual_carla_driving": false,
+  "source_hashes": {
+    "route_sha256": "2de19d8ba7d2d3ecbb939851df26cecaa1dbc744879493192f9c9cc82a98eca9",
+    "map_sha256": "ec39bef27dea672bf05a6ad70cf437f38370c0963ad297a3fdde2a2bfac1cdfb"
+  },
+  "scenario_sha256": "e994787073320debd2f4ab0fa3d230fa085ff2a19e5b3b8b9b856ad545e614e3",
+  "upstream_repository": "/home/shranav/commonroad-rb-planner",
+  "upstream_git_commit": "ee0673858b0fbe3304a16b31a6cc6582b18f0083",
+  "scenario_options": {
+    "steps": 80,
+    "required_samples": 100,
+    "planning_horizon_steps": 30,
+    "dt_s": 0.1,
+    "seed": 0,
+    "goal_ahead_m": 45.0,
+    "goal_length_m": 6.0,
+    "goal_width_m": 3.0,
+    "goal_time_step": 150
+  },
+  "obstacle_adapter": {
+    "source": "measured static CARLA construction cone polygon",
+    "surrogate_commonroad_type": "PARKED_VEHICLE",
+    "why": "Original upstream obstacle prediction accepts vehicle-like types only",
+    "approximation": "axis-aligned bounding rectangle without hard-margin inflation",
+    "rectangle": {
+      "center": [
+        363.5922546386719,
+        4.40456485748291
+      ],
+      "length_m": 0.34405517578125,
+      "width_m": 0.3440694808959961,
+      "yaw_rad": 0.0
+    }
+  },
+  "generated_goal": {
+    "station_m": 45.0,
+    "x": 339.59100640713797,
+    "y": 2.0173628340164793,
+    "yaw_rad": 3.141060655020383,
+    "length_m": 6.0,
+    "width_m": 3.0,
+    "time_step": 150
+  },
+  "initial_speed_mps": -0.0,
+  "upstream_vehicle_model": {
+    "type": "CommonRoad BMW 320i (ID=2) defaults",
+    "length_m": 4.508,
+    "width_m": 1.61,
+    "rear_axle_to_center_m": 1.4227170936
+  },
+  "completed_profiles": [
+    "safety_first",
+    "corridor_first"
+  ],
+  "profiles": {
+    "safety_first": {
+      "final_upstream_rule_costs": {
+        "R1_Collision_Avoidance": 0.0,
+        "R8_Road_Boundaries": 0.0,
+        "R6_Simple_Speed_Limit": 0.0,
+        "R9_Safety_Distance": 0.0,
+        "R5_Corridor": 0.0,
+        "R4_Comfort": 0.0,
+        "R7_Progress": 9.45
+      },
+      "mean_sample_count": 165.8875,
+      "mean_non_dominated_count": 1.0,
+      "total_planning_time_s": 162.18827217999933,
+      "obstacle_considered": true,
+      "solver": "upstream RPPSolver"
+    },
+    "corridor_first": {
+      "final_upstream_rule_costs": {
+        "R1_Collision_Avoidance": 0.0,
+        "R8_Road_Boundaries": 0.0,
+        "R6_Simple_Speed_Limit": 0.0,
+        "R5_Corridor": 0.0,
+        "R9_Safety_Distance": 0.0,
+        "R4_Comfort": 0.0,
+        "R7_Progress": 9.45
+      },
+      "mean_sample_count": 165.8875,
+      "mean_non_dominated_count": 1.0,
+      "total_planning_time_s": 165.0989949200008,
+      "obstacle_considered": true,
+      "solver": "upstream RPPSolver"
+    }
+  },
+  "priority_sha256": {
+    "safety_first": "7ee71e2fc80231aa3466b52c4f50552e4027aac8969f557c54fc1f35212a8d6a",
+    "corridor_first": "4eebb9924edabf1c64e82b2a7a37c0dc4f01a09edf55ca27de62eb3da1aa92e5"
+  },
+  "original_rulebook_evaluations": true,
+  "selected_trajectories_from": "Upstream RPPSolver.selected_sample.traj_cart",
+  "profile_names": [
+    "safety_first",
+    "corridor_first"
+  ],
+  "original_upstream_source_changed": false,
+  "divergence": {
+    "max_time_aligned_separation_m": 0.0,
+    "final_separation_m": 0.0,
+    "max_station_difference_m": 0.0,
+    "max_lateral_offset_difference_m": 0.0
+  },
+  "lanelet_count": 300,
+  "limitations": [
+    "Sampling based; no global optimality guarantee",
+    "Simulated MPC output, not CARLA physics driving",
+    "CARLA cone mapped to surrogate parked-vehicle category",
+    "CommonRoad BMW default reactive dynamics, not calibrated Tesla Model 3",
+    "Original upstream R1/R5/R9 costs, not previous project proxy costs"
+  ],
+  "route_plot_generated": true
+}

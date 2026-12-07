@@ -149,6 +149,7 @@ def last_plan(name):
     pointer=RUNS/name/'latest.json'
     if not pointer.is_file():raise FileNotFoundError(f'No recorded planning result for {name}. First run: python -m carla_rulebook plan {name}')
     path=Path(json.loads(pointer.read_text())['result_directory'])
+    if not path.is_absolute():path=ROOT/path
     result=json.loads((path/'result.json').read_text())
     if result['scenario']!=name:raise ValueError('Result belongs to another scenario')
     if result['source_hashes']!={'route_sha256':ROUTE_HASH,'map_sha256':MAP_HASH}:raise ValueError('Result references a different map or route')

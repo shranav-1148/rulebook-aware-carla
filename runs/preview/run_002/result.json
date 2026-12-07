@@ -1,0 +1,27 @@
+{
+  "status": "failed",
+  "scenario": "preview",
+  "planner": "original upstream CommonRoad RPPSolver",
+  "original_rulebook_planner_used": false,
+  "actual_carla_driving": false,
+  "source_hashes": {
+    "route_sha256": "2de19d8ba7d2d3ecbb939851df26cecaa1dbc744879493192f9c9cc82a98eca9",
+    "map_sha256": "ec39bef27dea672bf05a6ad70cf437f38370c0963ad297a3fdde2a2bfac1cdfb"
+  },
+  "scenario_sha256": "e994787073320debd2f4ab0fa3d230fa085ff2a19e5b3b8b9b856ad545e614e3",
+  "upstream_repository": "/home/shranav/commonroad-rb-planner",
+  "upstream_git_commit": "ee0673858b0fbe3304a16b31a6cc6582b18f0083",
+  "scenario_options": {
+    "steps": 80,
+    "required_samples": 100,
+    "planning_horizon_steps": 30,
+    "dt_s": 0.1,
+    "seed": 0,
+    "goal_ahead_m": 45.0,
+    "goal_length_m": 6.0,
+    "goal_width_m": 3.0,
+    "goal_time_step": 150
+  },
+  "error_type": "TypeError",
+  "error": "__init__() got an unexpected keyword argument 'position'"
+}

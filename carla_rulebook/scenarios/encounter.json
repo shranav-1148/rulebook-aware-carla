@@ -1,6 +1,6 @@
 {
   "name": "encounter",
-  "description": "Eight-second obstacle encounter, beam 200",
+  "description": "Moving-ego Rulebook obstacle encounter",
   "model": {
     "dt_s": 1.0,
     "horizon_steps": 8,
@@ -43,7 +43,7 @@
     "x": 385.9408372188112,
     "y": 1.9926189580905154,
     "yaw": 3.1410602876878864,
-    "v": 0.0,
+    "v": 4.0,
     "steer": 0.0
   },
   "min_progress_m": 24.0,
@@ -74,7 +74,7 @@
       4.232530117034912
     ]
   ],
-  "source_kind": "archived observed CARLA configuration; offline proxy candidate search",
+  "source_kind": "CARLA-observed map and obstacle geometry; synthetic initial vehicle speed of 4 m/s",
   "observed_frame": 967030,
   "reference_lanelet_ids": [
     38,
