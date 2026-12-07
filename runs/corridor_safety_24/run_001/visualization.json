@@ -1,0 +1,28 @@
+{
+  "status": "completed",
+  "scenes": [
+    {
+      "scene": "overview",
+      "frames": 40
+    },
+    {
+      "scene": "safety_first",
+      "frames": 161
+    },
+    {
+      "scene": "corridor_first",
+      "frames": 161
+    }
+  ],
+  "cleanup": {
+    "cone_destroyed": true,
+    "car_destroyed": true,
+    "spectator_restored": true,
+    "world_settings_restored": true
+  },
+  "physics_enabled": false,
+  "original_rulebook_used": true,
+  "illustrative_extension_m": 0.0,
+  "illustrative_extension_is_planned": false,
+  "video": null
+}

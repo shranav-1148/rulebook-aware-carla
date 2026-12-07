@@ -15,6 +15,7 @@ import json
 import math
 import os
 from pathlib import Path
+from types import SimpleNamespace
 import random
 import subprocess
 import sys
@@ -98,12 +99,29 @@ def rulebook_options(doc):
     # A soft-rule parameter, not a physical road-width or collision constraint.
     # Default 2.0 m matches upstream rulebook.yaml and previous canonical runs.
     corridor_width=float(opts.get('corridor_width_m',2.0))
+    # Soft rule preference only; physical collision and road constraints are unchanged.
+    safety_distance=float(opts.get('safety_distance_m',1.6))
     if not (1<=total<=300 and 1<=required<=10000 and 10<=horizon<=60 and .01<=dt<=.2):
         raise ValueError('Invalid original_rulebook configuration')
     if not math.isfinite(corridor_width) or not (0.4<=corridor_width<=10.0):
         raise ValueError('original_rulebook.corridor_width_m must be between 0.4 and 10 meters')
+    if not math.isfinite(safety_distance) or not (0.1<=safety_distance<=5.0):
+        raise ValueError('original_rulebook.safety_distance_m must be between 0.1 and 5 meters')
+    # Optional, read-only decision audit. Configured in a scenario; no new CLI.
+    # Example: {"step": 34, "candidate_ids": [15, 105]}
+    decision_audit=opts.get('decision_audit')
+    if decision_audit is not None:
+        if not isinstance(decision_audit,dict):
+            raise ValueError('original_rulebook.decision_audit must be an object')
+        step=decision_audit.get('step')
+        ids=decision_audit.get('candidate_ids')
+        if type(step) is not int or not 0<=step<total:
+            raise ValueError('decision_audit.step must be an integer within MPC steps')
+        if not isinstance(ids,list) or len(ids)!=2 or any(type(i) is not int or i<0 for i in ids) or ids[0]==ids[1]:
+            raise ValueError('decision_audit.candidate_ids must be two distinct nonnegative integers')
+        decision_audit={'step':step,'candidate_ids':ids}
     return dict(steps=total,required_samples=required,planning_horizon_steps=horizon,dt_s=dt,
-                corridor_width_m=corridor_width,
+                corridor_width_m=corridor_width,safety_distance_m=safety_distance,decision_audit=decision_audit,
                 seed=int(opts.get('seed',0)),
                 goal_ahead_m=float(opts.get('goal_ahead_m',45.)),
                 goal_length_m=float(opts.get('goal_length_m',6.)),
@@ -200,7 +218,7 @@ def configure_solver(root,opts):
     # corridor-width parameter for matched priority experiments.
     cfg.rulebook.corridor_width=opts['corridor_width_m']
     # Explicitly use source-defined rules, rather than proxy distances.
-    cfg.rulebook.safety_distance=1.6
+    cfg.rulebook.safety_distance=opts['safety_distance_m']
     cfg.debug.plot_solution=False
     cfg.debug.plot_rulebook=False
     cfg.debug.plot_scenario=False
@@ -299,6 +317,131 @@ def candidate_rule_diagnostics(solution, solver, full=False):
     return out
 
 
+
+def _vehicle_state_signature(state):
+    """Small deterministic representation of one upstream sampled vehicle state."""
+    result={'position':[float(v) for v in state.position]}
+    for name in ('time_step','orientation','velocity','acceleration','steering_angle',
+                 'yaw_rate','slip_angle'):
+        value=getattr(state,name,None)
+        if value is not None:
+            result[name]=float(value)
+    return result
+
+
+def _sha256_object(value):
+    """Hash numeric state records without saving hundreds of full trajectories."""
+    raw=json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False)
+    return hashlib.sha256(raw.encode('utf-8')).hexdigest()
+
+
+def _sample_signature(sample):
+    # Include both Cartesian and curvilinear trajectories: the latter drives R5.
+    return _sha256_object({
+        'cart':[_vehicle_state_signature(v) for v in sample.traj_cart.state_list],
+        'cvln':[_vehicle_state_signature(v) for v in sample.traj_cvln.state_list],
+    })
+
+
+def audit_first_decision(solution,solver,state,requested_ids,step):
+    """After selection: audit two candidates with the ORIGINAL upstream rules.
+
+    All rule evaluations are performed on original trajectory objects, but the
+    resulting numbers are stored ONLY in separate audit records. The original
+    sample.costs caches and chosen sample are not changed. For comparisons we
+    pass temporary fully evaluated cost objects to upstream _compare_samples.
+    """
+    samples={int(sample.id):sample for sample in solution.samples}
+    chosen_id=int(solution.selected_sample.id)
+    hashes={str(k):_sample_signature(v) for k,v in sorted(samples.items())}
+    out={
+        'step':int(step),
+        'starting_state_sha256':_sha256_object(_vehicle_state_signature(state)),
+        'candidate_count':len(samples),
+        'sample_trajectory_sha256':hashes,
+        'requested_candidate_ids':list(requested_ids),
+        'chosen_sample_id':chosen_id,
+        'non_dominated_ids':sorted(int(v.id) for v in solution.dominating_samples),
+        'missing_candidate_ids':[int(i) for i in requested_ids if i not in samples],
+        'upstream_comparison_method':int(solver.rulebook.rule_comparison_method),
+        'candidate_costs':{},
+        'pair_comparison':None,
+    }
+    rules=solver.rulebook.used_rules
+    for sample_id in requested_ids:
+        sample=samples.get(sample_id)
+        if sample is None:
+            continue
+        # The real upstream comparison rounds each rule value to 2 decimals.
+        values={}
+        for name in solver.rulebook.used_rules_names:
+            value=round(float(rules[name].evaluate(sample)),2)
+            if not math.isfinite(value):
+                raise ValueError('Decision audit returned nonfinite cost for '+name)
+            values[name]=value
+        out['candidate_costs'][str(sample_id)]={
+            'all_upstream_rules':values,
+            'cached_before_audit':{str(k):(None if v is None else float(v))
+                                   for k,v in sample.costs.items()},
+            'trajectory_sha256':hashes[str(sample_id)],
+        }
+    if not out['missing_candidate_ids']:
+        left,right=requested_ids
+        # Fresh wrappers ensure upstream _compare_samples cannot write to the
+        # planning samples' cost dictionaries, even when it skips some rules.
+        a=SimpleNamespace(id=left,costs=dict(out['candidate_costs'][str(left)]['all_upstream_rules']))
+        b=SimpleNamespace(id=right,costs=dict(out['candidate_costs'][str(right)]['all_upstream_rules']))
+        comparison=solver.rulebook._compare_samples(a,b)
+        out['pair_comparison']={
+            'first_candidate_id':left,'second_candidate_id':right,
+            'first_versus_second':comparison,
+            'meaning':({1:'first_better',-1:'second_better',0:'equal',None:'incomparable'}[comparison]),
+            'source':'upstream Rulebook._compare_samples with full upstream-rule costs',
+        }
+    return out
+
+
+def compare_decision_audits(a,b):
+    """Compare matched priority runs without assuming sample IDs are portable."""
+    if a is None or b is None:
+        return {'available':False,'reason':'Both profiles need an enabled decision audit'}
+    same_step=a['step']==b['step']
+    same_state=a['starting_state_sha256']==b['starting_state_sha256']
+    same_candidates=a['sample_trajectory_sha256']==b['sample_trajectory_sha256']
+    ids_equal=a['requested_candidate_ids']==b['requested_candidate_ids']
+    hashes_a=a['sample_trajectory_sha256'];hashes_b=b['sample_trajectory_sha256']
+    mismatches=[k for k in sorted(set(hashes_a)|set(hashes_b),key=int)
+                if hashes_a.get(k)!=hashes_b.get(k)]
+    pairs=(a.get('pair_comparison'),b.get('pair_comparison'))
+    comparable=same_step and same_state and same_candidates and ids_equal and all(p is not None for p in pairs)
+    if comparable:
+        # Full rule values should agree for identical candidate paths and data.
+        for candidate_id in a['requested_candidate_ids']:
+            ca=a['candidate_costs'][str(candidate_id)]['all_upstream_rules']
+            cb=b['candidate_costs'][str(candidate_id)]['all_upstream_rules']
+            if ca!=cb:
+                comparable=False
+                break
+    x,y=(p['first_versus_second'] if p else None for p in pairs)
+    flips=comparable and x in (-1,1) and y==-x
+    return {
+        'available':True,'step':a['step'],
+        'same_initial_state':same_state,'same_step':same_step,
+        'same_candidate_id_to_trajectory_mapping':same_candidates,
+        'different_sample_trajectory_ids':mismatches[:20],
+        'same_requested_candidate_ids':ids_equal,
+        'fully_comparable':comparable,
+        'safety_first_selected':a['chosen_sample_id'],
+        'corridor_first_selected':b['chosen_sample_id'],
+        'safety_first_pair_result':x,'corridor_first_pair_result':y,
+        'pairwise_preference_reverses':bool(flips),
+        'interpretation':(
+            'Same inputs; the upstream pairwise preference reverses between the two rulebooks.' if flips
+            else 'Same inputs and comparable costs, but the requested pair does not reverse its preference.' if comparable
+            else 'Inputs/candidate costs do not fully match or the requested candidates are absent; do not claim a causal pairwise priority reversal.'),
+    }
+
+
 def solve_profile(name,profile,scenario,problem,obstacle_id,route,cfg,priority_file,opts):
     """Run actual upstream Rulebook comparisons through repeated MPC steps."""
     import numpy as np
@@ -337,6 +480,10 @@ def solve_profile(name,profile,scenario,problem,obstacle_id,route,cfg,priority_f
         audit_started = time.perf_counter()
         candidate_audit = candidate_rule_diagnostics(
             solution, solver, full=(step % 5 == 0 or step == opts['steps'] - 1))
+        decision_config=opts.get('decision_audit')
+        decision_record=(audit_first_decision(solution,solver,state,
+                        decision_config['candidate_ids'],step)
+                        if decision_config is not None and step==decision_config['step'] else None)
         audit_elapsed = time.perf_counter() - audit_started
         telemetry.append(dict(step=step,solve_time_s=elapsed,
                               post_selection_audit_time_s=audit_elapsed,
@@ -345,6 +492,7 @@ def solve_profile(name,profile,scenario,problem,obstacle_id,route,cfg,priority_f
                               rule_evaluation_time_s=float(solution.rule_evaluation_time),
                               chosen_sample_id=int(selected.id),costs=last_costs,
                               candidate_audit=candidate_audit,
+                              **({'decision_audit':decision_record} if decision_record is not None else {}),
                               obstacle_considered=obstacle_id in data.obstacles.get('used',[])))
         state=next_state
         if (step+1)%10==0 or step==0:
@@ -388,7 +536,7 @@ def execute(name='encounter',output=None):
     write_report()
     try:
         with upstream_environment(root):
-            sample_sets={};profiles={};priority_hashes={}
+            sample_sets={};profiles={};priority_hashes={};decision_records={}
             for profile in ('safety_first','corridor_first'):
                 # The upstream ReactivePlannerState constructor removes
                 # slip_angle from planning_problem.initial_state IN PLACE.
@@ -426,10 +574,23 @@ def execute(name='encounter',output=None):
                 (dest/(profile+'_rule_evaluations.json')).write_text(json.dumps(telemetry,indent=2)+'\n',encoding='utf-8')
                 sample_sets[profile]=rows
                 profiles[profile]=profile_report
+                decision=next((e['decision_audit'] for e in telemetry if 'decision_audit' in e),None)
+                if decision is not None:
+                    filename=profile+'_decision_audit.json'
+                    (dest/filename).write_text(json.dumps(decision,indent=2)+'\n',encoding='utf-8')
+                    decision_records[profile]=decision
                 # Retain a truthful checkpoint if a later priority run fails.
                 status.update(completed_profiles=list(sample_sets),profiles=profiles,
                               priority_sha256=priority_hashes)
                 write_report()
+            if opts.get('decision_audit') is not None:
+                comparison=compare_decision_audits(
+                    decision_records.get('safety_first'),decision_records.get('corridor_first'))
+                (dest/'decision_comparison.json').write_text(
+                    json.dumps(comparison,indent=2)+'\n',encoding='utf-8')
+                status['decision_audit_file']='decision_comparison.json'
+                status['decision_audit_fully_comparable']=comparison.get('fully_comparable',False)
+                status['decision_audit_pairwise_preference_reverses']=comparison.get('pairwise_preference_reverses',False)
             status.update(status='complete',original_rulebook_planner_used=True,
                           original_rulebook_evaluations=True,
                           selected_trajectories_from='Upstream RPPSolver.selected_sample.traj_cart',

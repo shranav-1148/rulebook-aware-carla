@@ -3,7 +3,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import shutil
 from dataclasses import asdict
 from datetime import datetime,timezone
@@ -141,15 +141,50 @@ def plan(name='encounter', output=None):
         result['route_plot_generated']=False  # Matplotlib is optional for planning.
     (dest/'result.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
     latest=RUNS/name/'latest.json'
-    latest.write_text(json.dumps({'result_directory':str(dest.resolve())},indent=2),encoding='utf-8')
+    latest.write_text(json.dumps({'result_directory':_result_pointer_value(dest)},indent=2),encoding='utf-8')
     return dest,result
+
+
+def _result_pointer_value(dest):
+    """Store project-owned run directories relative to the project root.
+
+    This keeps runs produced by WSL readable by Windows playback (and vice versa).
+    Explicit output destinations outside the project retain their absolute path.
+    """
+    absolute=Path(dest).resolve()
+    try:
+        return absolute.relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return str(absolute)
+
+
+def _resolve_result_pointer(name, value):
+    """Resolve a portable pointer or an older WSL absolute-run pointer.
+
+    An old WSL /mnt/d/... path can resolve incorrectly under Windows.
+    Only remap a legacy absolute path whose suffix is runs/<name>/run_NNN.
+    """
+    if not isinstance(value,str) or not value:
+        raise ValueError('Invalid result_directory in latest.json')
+    path=Path(value)
+    if not path.is_absolute():
+        path=ROOT/path
+    if (path/'result.json').is_file():
+        return path
+    # Compatibility with the proxy planner's older absolute WSL pointers.
+    if value.startswith('/mnt/'):
+        legacy=PurePosixPath(value)
+        if (len(legacy.parts)>=4 and
+                tuple(legacy.parts[-3:-1])==('runs',name) and
+                legacy.name.startswith('run_')):
+            return RUNS/name/legacy.name
+    return path
 
 
 def last_plan(name):
     pointer=RUNS/name/'latest.json'
     if not pointer.is_file():raise FileNotFoundError(f'No recorded planning result for {name}. First run: python -m carla_rulebook plan {name}')
-    path=Path(json.loads(pointer.read_text())['result_directory'])
-    if not path.is_absolute():path=ROOT/path
+    path=_resolve_result_pointer(name,json.loads(pointer.read_text())['result_directory'])
     result=json.loads((path/'result.json').read_text())
     if result['scenario']!=name:raise ValueError('Result belongs to another scenario')
     if result['source_hashes']!={'route_sha256':ROUTE_HASH,'map_sha256':MAP_HASH}:raise ValueError('Result references a different map or route')

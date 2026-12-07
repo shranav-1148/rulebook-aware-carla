@@ -83,6 +83,13 @@
     60
   ],
   "original_rulebook": {
-    "corridor_width_m": 0.6
+    "corridor_width_m": 0.6,
+    "decision_audit": {
+      "step": 34,
+      "candidate_ids": [
+        15,
+        105
+      ]
+    }
   }
 }

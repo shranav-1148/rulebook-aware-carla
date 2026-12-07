@@ -1,0 +1,16 @@
+{
+  "available": true,
+  "step": 34,
+  "same_initial_state": true,
+  "same_step": true,
+  "same_candidate_id_to_trajectory_mapping": true,
+  "different_sample_trajectory_ids": [],
+  "same_requested_candidate_ids": true,
+  "fully_comparable": true,
+  "safety_first_selected": 15,
+  "corridor_first_selected": 105,
+  "safety_first_pair_result": 1,
+  "corridor_first_pair_result": -1,
+  "pairwise_preference_reverses": true,
+  "interpretation": "Same inputs; the upstream pairwise preference reverses between the two rulebooks."
+}
