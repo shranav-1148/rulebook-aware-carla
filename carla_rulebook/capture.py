@@ -133,64 +133,134 @@ def _origin_from_center(cx,cy,yaw,bbox):
 
 """CAPTURE"""
 
-def show_shadow(carla, world, ego, cone, scenario, solver):
-    from tempfile import TemporaryDirectory
-    import time
-    from . import project
+def plan_frame(world, scenario, solver):
     from .planning_planner_run import solve_scenario
 
     frame = scenario['observed_frame']
     rows, count, progress = solve_scenario(scenario, solver, 'safety_first')
     if world.get_snapshot().frame != frame:
         raise RuntimeError('World advanced during planning; discard this decision')
-
-    folder = project.next_run('planning_shadow')
-    folder.parent.mkdir(parents=True, exist_ok=True)
-    scenario.update(name=f'shadow_frame_{frame}', ego_actor_id=ego.id,
-                    obstacle_actor_id=cone.id)
-    csv_name = f'safety_first_frame_{frame}.csv'
+    center = scenario['measured_body_center_cr_xy_m']
+    error = math.dist((rows[0]['x_m'], rows[0]['y_m']), center)
+    if not math.isfinite(error) or error > 0.10:
+        raise RuntimeError(f'Frame {frame}: trajectory start differs from measured center by {error:.3f} m')
+    scenario.update(name=f'shadow_frame_{frame}', feasible_maneuvers=count,
+                    progress_m=progress, trajectory_start_error_m=error)
     for row in rows:
         row['source_frame'] = frame
-    with TemporaryDirectory(dir=folder.parent) as staging:
-        pair = Path(staging) / 'result'
-        pair.mkdir()
-        (pair / 'scenario.json').write_text(json.dumps(scenario, indent=2), encoding='utf-8')
-        project.save_csv(pair / csv_name, rows)
-        pair.rename(folder)
-    print(f'Frame {frame} | measured speed {scenario["start_state"]["v"]:.3f} m/s | '
-          f'{count} feasible maneuvers | {progress:.2f} m progress')
-    print(folder / 'scenario.json')
-    print(folder / csv_name)
+    print(f'Frame {frame} | ego {scenario["ego_actor_id"]}, cone {scenario["obstacle_actor_id"]} | '
+          f'measured speed {scenario["start_state"]["v"]:.3f} m/s | '
+          f'{count} feasible maneuvers | {progress:.2f} m progress | start error {error:.4f} m')
+    return scenario, rows
 
-    # Only the display advances. Hold the two owned actors at their measured poses.
+
+def save_decisions(decisions):
+    from tempfile import TemporaryDirectory
+    from . import project
+
+    paired = len(decisions) == 2
+    folder = project.next_run('planning_replan' if paired else 'planning_shadow')
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    paths = []
+    with TemporaryDirectory(dir=folder.parent) as staging:
+        result = Path(staging) / 'result'
+        result.mkdir()
+        for label, (scenario, rows) in zip(('A', 'B'), decisions):
+            dest = result / label if paired else result
+            dest.mkdir(exist_ok=True)
+            record = dest / 'scenario.json'
+            record.write_text(json.dumps(scenario, indent=2), encoding='utf-8')
+            csv_path = dest / f'safety_first_frame_{scenario["observed_frame"]}.csv'
+            project.save_csv(csv_path, rows)
+            paths.extend((record.relative_to(result), csv_path.relative_to(result)))
+        result.rename(folder)
+    for path in paths:
+        print(folder / path)
+    return folder
+
+
+def draw_decisions(carla, world, ego, cone, decisions):
+    import time
+
     ego.set_simulate_physics(False)
     cone.set_simulate_physics(False)
     z = ego.get_location().z + 1.3
-    points = [carla.Location(x=row['x_m'], y=-row['y_m'], z=z) for row in rows]
     spectator = world.get_spectator()
     previous = spectator.get_transform()
-    mid = points[len(points)//2]
     try:
+        for i, (_, rows) in enumerate(decisions):
+            color = carla.Color(30, 210, 255) if i == 0 else carla.Color(255, 145, 25)
+            points = [carla.Location(x=row['x_m'], y=-row['y_m'], z=z+i*0.04) for row in rows]
+            for a, b in zip(points, points[1:]):
+                world.debug.draw_line(a, b, thickness=0.14 if i == 0 else 0.06,
+                                      color=color, life_time=7.0)
+            world.debug.draw_point(points[0], size=0.30, color=color, life_time=7.0)
+        mid = points[len(points)//2]
         spectator.set_transform(carla.Transform(
             carla.Location(mid.x, mid.y, z+27), carla.Rotation(pitch=-90)))
-        for a, b in zip(points, points[1:]):
-            world.debug.draw_line(a, b, thickness=0.12, color=carla.Color(30,210,255),
-                                  life_time=7.0)
-        world.debug.draw_point(points[0], size=0.28, color=carla.Color(255,170,20),
-                               life_time=7.0)
         for _ in range(120):
             world.tick(12.)
             time.sleep(0.05)
     finally:
         spectator.set_transform(previous)
-    return folder
 
 
-def moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver=None):
-    """Initialize the simulated car at encounter speed and sample one synchronous frame."""
+def read_frame(carla, world, ego, cone, cfg, template, target, frame):
     from shapely.geometry import MultiPoint
     from .planning import footprint
 
+    snap = world.get_snapshot()
+    if snap.frame != frame:
+        raise RuntimeError('Another client advanced the capture frame')
+    vehicle = measure_snapshot(snap, ego.id)
+    obstacle = measure_snapshot(snap, cone.id)
+    if vehicle is None or obstacle is None:
+        raise RuntimeError('Actor missing from capture frame')
+    yaw = -math.radians(vehicle['yaw'])
+    vx, vy, _ = vehicle['velocity']
+    speed = vx * math.cos(yaw) - vy * math.sin(yaw)
+    if not (template['min_progress_m'] / (cfg.dt_s * cfg.horizon_steps)
+            <= speed <= cfg.speed_max_mps):
+        raise RuntimeError(f'Measured speed {speed:.3f} m/s outside encounter range')
+    angles = [ego.get_wheel_steer_angle(wheel) for wheel in
+              (carla.VehicleWheelLocation.FL_Wheel, carla.VehicleWheelLocation.FR_Wheel)]
+    cx, cy = _body_center(vehicle, ego.bounding_box)
+    state = State(cx - cfg.wheelbase_m / 2 * math.cos(yaw),
+                  -cy - cfg.wheelbase_m / 2 * math.sin(yaw), yaw, speed,
+                  -math.radians(sum(angles) / 2))
+    model = dict(template['model'], length_m=2*ego.bounding_box.extent.x,
+                 width_m=2*ego.bounding_box.extent.y, speed_initial_mps=speed)
+    modeled = footprint(state, model_from_dict(model))
+
+    def measured_polygon(actor):
+        transform = snap.find(actor.id).get_transform()
+        points = actor.bounding_box.get_world_vertices(transform)
+        return MultiPoint([(p.x, -p.y) for p in points]).convex_hull
+
+    actual = measured_polygon(ego)
+    obstacle_shape = measured_polygon(cone)
+    error = modeled.boundary.hausdorff_distance(actual.boundary)
+    if not math.isfinite(error) or error > 0.10:
+        raise RuntimeError(f'Planner and measured footprint differ by {error:.3f} m')
+    if world.get_snapshot().frame != frame:
+        raise RuntimeError('Capture frame changed while reading wheel angles')
+    return dict(description='Moving Town01 encounter captured from CARLA',
+                ego_actor_id=ego.id, obstacle_actor_id=cone.id,
+                measured_body_center_cr_xy_m=list(actual.centroid.coords[0]),
+                captured_from_carla=True, observed_frame=frame,
+                elapsed_seconds=snap.timestamp.elapsed_seconds,
+                initialized_speed_mps=target, front_wheel_angles_carla_deg=angles,
+                model=model, start_state=asdict(state),
+                min_progress_m=template['min_progress_m'], hard_margin_m=template['hard_margin_m'],
+                obstacle_center_cr_xy_m=list(obstacle_shape.centroid.coords[0]),
+                obstacle_polygon_cr_xy_m=list(obstacle_shape.exterior.coords),
+                measured_ego_polygon_cr_xy_m=list(actual.exterior.coords),
+                planner_ego_polygon_cr_xy_m=list(modeled.exterior.coords),
+                footprint_boundary_error_m=error)
+
+
+def moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver=None, replan=False):
+    """Initialize the simulated car at encounter speed and sample one synchronous frame."""
     original = world.get_settings()
     settings = world.get_settings()
     settings.synchronous_mode = True
@@ -202,60 +272,30 @@ def moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver=Non
         ego.set_target_velocity(carla.Vector3D(direction.x * target, direction.y * target,
                                               direction.z * target))
         frame = world.tick(12.)
-        snap = world.get_snapshot()
-        if snap.frame != frame:
-            raise RuntimeError('Another client advanced the capture frame')
-        vehicle = measure_snapshot(snap, ego.id)
-        obstacle = measure_snapshot(snap, cone.id)
-        if vehicle is None or obstacle is None:
-            raise RuntimeError('Actor missing from capture frame')
-        yaw = -math.radians(vehicle['yaw'])
-        vx, vy, _ = vehicle['velocity']
-        speed = vx * math.cos(yaw) - vy * math.sin(yaw)
-        if not (template['min_progress_m'] / (cfg.dt_s * cfg.horizon_steps)
-                <= speed <= cfg.speed_max_mps):
-            raise RuntimeError(f'Measured speed {speed:.3f} m/s outside encounter range')
-        angles = [ego.get_wheel_steer_angle(wheel) for wheel in
-                  (carla.VehicleWheelLocation.FL_Wheel, carla.VehicleWheelLocation.FR_Wheel)]
-        cx, cy = _body_center(vehicle, ego.bounding_box)
-        state = State(cx - cfg.wheelbase_m / 2 * math.cos(yaw),
-                      -cy - cfg.wheelbase_m / 2 * math.sin(yaw), yaw, speed,
-                      -math.radians(sum(angles) / 2))
-        model = dict(template['model'], length_m=2*ego.bounding_box.extent.x,
-                     width_m=2*ego.bounding_box.extent.y, speed_initial_mps=speed)
-        modeled = footprint(state, model_from_dict(model))
-
-        def measured_polygon(actor):
-            transform = snap.find(actor.id).get_transform()
-            points = actor.bounding_box.get_world_vertices(transform)
-            return MultiPoint([(p.x, -p.y) for p in points]).convex_hull
-
-        actual = measured_polygon(ego)
-        obstacle_shape = measured_polygon(cone)
-        error = modeled.boundary.hausdorff_distance(actual.boundary)
-        if not math.isfinite(error) or error > 0.10:
-            raise RuntimeError(f'Planner and measured footprint differ by {error:.3f} m')
-        if world.get_snapshot().frame != frame:
-            raise RuntimeError('Capture frame changed while reading wheel angles')
-        observation = dict(description='Moving Town01 encounter captured from CARLA',
-                    captured_from_carla=True, observed_frame=frame,
-                    elapsed_seconds=snap.timestamp.elapsed_seconds,
-                    initialized_speed_mps=target, front_wheel_angles_carla_deg=angles,
-                    model=model, start_state=asdict(state),
-                    min_progress_m=template['min_progress_m'], hard_margin_m=template['hard_margin_m'],
-                    obstacle_center_cr_xy_m=list(obstacle_shape.centroid.coords[0]),
-                    obstacle_polygon_cr_xy_m=list(obstacle_shape.exterior.coords),
-                    measured_ego_polygon_cr_xy_m=list(actual.exterior.coords),
-                    planner_ego_polygon_cr_xy_m=list(modeled.exterior.coords),
-                    footprint_boundary_error_m=error)
-        if shadow_solver is not None:
-            return show_shadow(carla, world, ego, cone, observation, shadow_solver)
-        return observation
+        observation = read_frame(carla, world, ego, cone, cfg, template, target, frame)
+        if shadow_solver is None:
+            return observation
+        decisions = [plan_frame(world, observation, shadow_solver)]
+        if replan:
+            for offset in range(1, 11):
+                if world.tick(12.) != frame + offset:
+                    raise RuntimeError('Unexpected frame during the ten coasting ticks')
+            second = read_frame(carla, world, ego, cone, cfg, template, target, frame + 10)
+            elapsed = second['elapsed_seconds'] - observation['elapsed_seconds']
+            displacement = math.dist(observation['measured_body_center_cr_xy_m'],
+                                     second['measured_body_center_cr_xy_m'])
+            if displacement <= 0.01 or not math.isclose(elapsed, 0.5, abs_tol=0.001):
+                raise RuntimeError(f'Unexpected coasting interval: {elapsed:.4f} s, {displacement:.4f} m')
+            decisions.append(plan_frame(world, second, shadow_solver))
+            print(f'A to B: {elapsed:.3f} s | measured displacement {displacement:.3f} m')
+        folder = save_decisions(decisions)
+        draw_decisions(carla, world, ego, cone, decisions)
+        return folder
     finally:
         world.apply_settings(original)
 
 
-def capture(moving=False, shadow_solver=None):
+def capture(moving=False, shadow_solver=None, replan=False):
     # Imports the CARLA Pyhton API and initializes a CARLA Client
     from . import carla_view
     try:import carla
@@ -357,7 +397,7 @@ def capture(moving=False, shadow_solver=None):
               'geometry_limitations':['Bounding box is not verified collision mesh',
                                       'A stopped initial state does not identify full drivetrain dynamics']}
         if moving:
-            data = moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver)
+            data = moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver, replan)
         ok=True
     finally:
         # Destroy both temporary actors, even if capture failes
@@ -392,7 +432,10 @@ if __name__ == '__main__':
     parser.add_argument('--moving', action='store_true')
     parser.add_argument('--shadow', action='store_true')
     parser.add_argument('--solver', type=Path, default=Path('planner.exe'))
+    parser.add_argument('--replan', action='store_true', help='Plan twice, ten coasting ticks apart')
     args = parser.parse_args()
+    if args.replan and not args.shadow:
+        parser.error('--replan requires --moving --shadow')
     if args.shadow and (not args.moving or not args.solver.is_file()):
         parser.error('--shadow requires --moving and an existing --solver executable')
-    capture(moving=args.moving, shadow_solver=args.solver if args.shadow else None)
+    capture(moving=args.moving, shadow_solver=args.solver if args.shadow else None, replan=args.replan)
