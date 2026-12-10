@@ -56,13 +56,31 @@ def build_graph(doc):
     lines.extend(" ".join(map(str, edge)) for edge in edges)
     return nodes, goals, cfg, "\n".join(lines) + "\n"
 
+def solve_scenario(scenario, solver, profile):
+    nodes, goals, cfg, graph = build_graph(scenario)
+    result = subprocess.run([str(solver.resolve()), profile], input=graph,
+                            capture_output=True, text=True, check=True)
+    ids = list(map(int, result.stdout.split()))
+    if (len(ids) != cfg.horizon_steps + 2 or ids[0] != 0 or ids[-1] != len(nodes)
+            or ids[-2] not in goals or any(i < 0 or i >= len(nodes) for i in ids[:-1])):
+        raise RuntimeError("Solver returned an incomplete path")
+    path = [nodes[i] for i in ids[:-1]]
+    if any(child.parent != parent.node_id for parent, child in zip(path, path[1:])):
+        raise RuntimeError("Solver returned a disconnected path")
+    rows = motion.samples_of(path, cfg, profile)
+    return rows, len(goals), path[-1].station - path[0].station
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--solver", type=Path, required=True)
     parser.add_argument("--profile", choices=("safety_first", "corridor_first"), default="safety_first")
+    parser.add_argument("--scenario", default="encounter", help="Scenario filename without .json")
+    parser.add_argument("--show", action="store_true", help="Replay the selected trajectory in Town01")
     args = parser.parse_args()
-    nodes, goals, cfg, graph = build_graph(project.load("encounter"))
+    scenario = project.load(args.scenario)
+    print("Planning from", args.scenario, "| frame", scenario.get("observed_frame", "unknown"))
+    nodes, goals, cfg, graph = build_graph(scenario)
     result = subprocess.run([str(args.solver.resolve()), args.profile], input=graph,
                             capture_output=True, text=True, check=True)
     ids = list(map(int, result.stdout.split()))
@@ -73,13 +91,16 @@ def main():
     if any(child.parent != parent.node_id for parent, child in zip(path, path[1:])):
         raise RuntimeError("Solver returned a disconnected path")
     rows = motion.samples_of(path, cfg, args.profile)
-    folder = project.next_run("planning_encounter")
+    folder = project.next_run("planning_" + args.scenario)
     folder.mkdir(parents=True)
     output = folder / (args.profile + ".csv")
     project.save_csv(output, rows)
     print(f"{len(goals)} feasible maneuvers, {len(rows)} samples, "
           f"{path[-1].station - path[0].station:.2f} m progress")
     print(output)
+    if args.show:
+        from .carla_view import run
+        run(args.scenario, trajectory=output)
 
 
 if __name__ == "__main__":

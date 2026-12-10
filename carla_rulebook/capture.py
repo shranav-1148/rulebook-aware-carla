@@ -133,7 +133,60 @@ def _origin_from_center(cx,cy,yaw,bbox):
 
 """CAPTURE"""
 
-def moving_measurement(carla, world, ego, cone, cfg, template):
+def show_shadow(carla, world, ego, cone, scenario, solver):
+    from tempfile import TemporaryDirectory
+    import time
+    from . import project
+    from .planning_planner_run import solve_scenario
+
+    frame = scenario['observed_frame']
+    rows, count, progress = solve_scenario(scenario, solver, 'safety_first')
+    if world.get_snapshot().frame != frame:
+        raise RuntimeError('World advanced during planning; discard this decision')
+
+    folder = project.next_run('planning_shadow')
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    scenario.update(name=f'shadow_frame_{frame}', ego_actor_id=ego.id,
+                    obstacle_actor_id=cone.id)
+    csv_name = f'safety_first_frame_{frame}.csv'
+    for row in rows:
+        row['source_frame'] = frame
+    with TemporaryDirectory(dir=folder.parent) as staging:
+        pair = Path(staging) / 'result'
+        pair.mkdir()
+        (pair / 'scenario.json').write_text(json.dumps(scenario, indent=2), encoding='utf-8')
+        project.save_csv(pair / csv_name, rows)
+        pair.rename(folder)
+    print(f'Frame {frame} | measured speed {scenario["start_state"]["v"]:.3f} m/s | '
+          f'{count} feasible maneuvers | {progress:.2f} m progress')
+    print(folder / 'scenario.json')
+    print(folder / csv_name)
+
+    # Only the display advances. Hold the two owned actors at their measured poses.
+    ego.set_simulate_physics(False)
+    cone.set_simulate_physics(False)
+    z = ego.get_location().z + 1.3
+    points = [carla.Location(x=row['x_m'], y=-row['y_m'], z=z) for row in rows]
+    spectator = world.get_spectator()
+    previous = spectator.get_transform()
+    mid = points[len(points)//2]
+    try:
+        spectator.set_transform(carla.Transform(
+            carla.Location(mid.x, mid.y, z+27), carla.Rotation(pitch=-90)))
+        for a, b in zip(points, points[1:]):
+            world.debug.draw_line(a, b, thickness=0.12, color=carla.Color(30,210,255),
+                                  life_time=7.0)
+        world.debug.draw_point(points[0], size=0.28, color=carla.Color(255,170,20),
+                               life_time=7.0)
+        for _ in range(120):
+            world.tick(12.)
+            time.sleep(0.05)
+    finally:
+        spectator.set_transform(previous)
+    return folder
+
+
+def moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver=None):
     """Initialize the simulated car at encounter speed and sample one synchronous frame."""
     from shapely.geometry import MultiPoint
     from .planning import footprint
@@ -184,7 +237,7 @@ def moving_measurement(carla, world, ego, cone, cfg, template):
             raise RuntimeError(f'Planner and measured footprint differ by {error:.3f} m')
         if world.get_snapshot().frame != frame:
             raise RuntimeError('Capture frame changed while reading wheel angles')
-        return dict(description='Moving Town01 encounter captured from CARLA',
+        observation = dict(description='Moving Town01 encounter captured from CARLA',
                     captured_from_carla=True, observed_frame=frame,
                     elapsed_seconds=snap.timestamp.elapsed_seconds,
                     initialized_speed_mps=target, front_wheel_angles_carla_deg=angles,
@@ -195,11 +248,14 @@ def moving_measurement(carla, world, ego, cone, cfg, template):
                     measured_ego_polygon_cr_xy_m=list(actual.exterior.coords),
                     planner_ego_polygon_cr_xy_m=list(modeled.exterior.coords),
                     footprint_boundary_error_m=error)
+        if shadow_solver is not None:
+            return show_shadow(carla, world, ego, cone, observation, shadow_solver)
+        return observation
     finally:
         world.apply_settings(original)
 
 
-def capture(moving=False):
+def capture(moving=False, shadow_solver=None):
     # Imports the CARLA Pyhton API and initializes a CARLA Client
     from . import carla_view
     try:import carla
@@ -301,7 +357,7 @@ def capture(moving=False):
               'geometry_limitations':['Bounding box is not verified collision mesh',
                                       'A stopped initial state does not identify full drivetrain dynamics']}
         if moving:
-            data = moving_measurement(carla, world, ego, cone, cfg, template)
+            data = moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver)
         ok=True
     finally:
         # Destroy both temporary actors, even if capture failes
@@ -312,6 +368,9 @@ def capture(moving=False):
                 except Exception:clean=False
         if not clean:raise RuntimeError('Capture cleanup failed; no scenario written')
     if not ok:raise RuntimeError('No accepted observation')
+    if shadow_solver is not None:
+        print('Shadow overlay completed |', data)
+        return data
     for i in range(1,10000):
         name=f'live_encounter_{i:03d}' if moving else f'captured_{i:03d}'
         target=SCENARIOS/(name+'.json')
@@ -331,4 +390,9 @@ if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description='Capture one Town01 encounter')
     parser.add_argument('--moving', action='store_true')
-    capture(moving=parser.parse_args().moving)
+    parser.add_argument('--shadow', action='store_true')
+    parser.add_argument('--solver', type=Path, default=Path('planner.exe'))
+    args = parser.parse_args()
+    if args.shadow and (not args.moving or not args.solver.is_file()):
+        parser.error('--shadow requires --moving and an existing --solver executable')
+    capture(moving=args.moving, shadow_solver=args.solver if args.shadow else None)
