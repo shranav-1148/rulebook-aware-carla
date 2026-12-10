@@ -3,7 +3,7 @@
 .venv/
 venv/
 env/
-
+planning-main/
 # Python caches
 __pycache__/
 *.py[cod]

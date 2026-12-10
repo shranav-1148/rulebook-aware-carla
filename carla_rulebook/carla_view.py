@@ -6,6 +6,8 @@ No throttle/steer/brake commands are sent.
 from __future__ import annotations
 from dataclasses import dataclass
 from bisect import bisect_right
+import csv
+from pathlib import Path
 import json
 import math
 import queue
@@ -95,7 +97,7 @@ def _preflight(world):
     return {'map':world.get_map().name,'unoccupied':True,'asynchronous':True}
 
 
-def run(name='encounter',mode='show'):
+def run(name='encounter',mode='show', trajectory=None):
     try:import carla
     except ImportError as e:raise RuntimeError('Install CARLA 0.9.16 Python API in this environment to use CARLA playback') from e
     client=carla.Client('127.0.0.1',2000);client.set_timeout(12.)
@@ -103,12 +105,27 @@ def run(name='encounter',mode='show'):
         raise RuntimeError('Expected matching CARLA 0.9.16 client and server')
     world=client.get_world();gate=_preflight(world)
     if mode=='inspect':print(json.dumps(gate,indent=2));return gate
-    result_dir,report,traces=last_plan(name)
     doc=load(name)
-    is_original=bool(report.get('original_rulebook_planner_used',False))
-    print('Replay source:', 'ORIGINAL RULEBOOK' if is_original else 'PROXY — not original Rulebook')
-    sequences={key:sequence(rows,extension_m=0. if is_original else EXTENSION_M) for key,rows in traces.items()}
-    start=sequences['safety_first'][0]
+    if trajectory is None:
+        result_dir,report,traces=last_plan(name)
+        is_original=bool(report.get('original_rulebook_planner_used',False))
+        source='ORIGINAL RULEBOOK' if is_original else 'PROXY'
+        extension_m=0. if is_original else EXTENSION_M
+    else:
+        trajectory=Path(trajectory).resolve(strict=True)
+        result_dir=trajectory.parent
+        with trajectory.open(newline='',encoding='utf-8-sig') as stream:
+            rows=list(csv.DictReader(stream))
+        profiles={row['profile'] for row in rows}
+        if len(profiles)!=1 or not profiles <= {'safety_first','corridor_first'}:
+            raise ValueError('Expected one planning profile in the trajectory CSV')
+        traces={profiles.pop():rows}
+        source='planning'
+        extension_m=0.
+        is_original=False
+    print('Replay source:', source, trajectory or result_dir)
+    sequences={key:sequence(rows,extension_m=extension_m) for key,rows in traces.items()}
+    start=next(iter(sequences.values()))[0]
     cone=doc['obstacle_center_cr_xy_m']
     old_settings=world.get_settings();spectator=world.get_spectator();old_spectator=spectator.get_transform()
     actor=prop=camera=None;changed=False;writer=None
@@ -143,7 +160,8 @@ def run(name='encounter',mode='show'):
                 codec='libx264',pix_fmt_out='yuv420p',output_params=['-movflags','+faststart'])
             writer.send(None)
         overview=[Pose((start.x+cone_p.x)/2,(start.y+cone_p.y)/2,start.yaw)]*40
-        for scene,playback in [('overview',overview),('safety_first',sequences['safety_first']),('corridor_first',sequences['corridor_first'])]:
+        scenes = list(sequences.items()) if trajectory else [('overview',overview)] + [(k,sequences[k]) for k in ('safety_first','corridor_first')]
+        for scene,playback in scenes:
             lifespan=len(playback)*DT+.3
             for profile,pts in sequences.items():
                 planned_points=[p for p in pts if p.original]
@@ -192,7 +210,14 @@ def run(name='encounter',mode='show'):
         (result_dir/'visualization.json').write_text(json.dumps({
             'status':status,'scenes':events,'cleanup':cleanup,
             'physics_enabled':False,'original_rulebook_used':is_original,
-            'illustrative_extension_m':0. if is_original else EXTENSION_M,'illustrative_extension_is_planned':False,
+            'source':source,'trajectory_csv':str(trajectory) if trajectory else None,
+            'illustrative_extension_m':extension_m,'illustrative_extension_is_planned':False,
             'video':str(video_path) if mode=='record' else None},indent=2)+'\n')
         print('CARLA replay:',status,'|',result_dir)
     return {'status':status,'scenes':events}
+
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description='Replay a planning encounter trajectory in CARLA Town01.')
+    parser.add_argument('trajectory',type=Path)
+    run('encounter',trajectory=parser.parse_args().trajectory)

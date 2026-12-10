@@ -1,0 +1,86 @@
+"""Run the planning repo solver on a small Town01 bicycle-motion graph."""
+import argparse
+import subprocess
+from pathlib import Path
+
+from shapely.prepared import prep
+
+from . import planning as motion
+from . import project
+
+
+def build_graph(doc):
+    route, (road, _), _ = project.assets()
+    cfg = motion.model_from_dict(doc["model"])
+    start = project.start_from_case(doc, cfg)
+    hard = project._obstacle(doc)
+    prepared = prep(road)
+    initial, reason = motion.evaluate(start, cfg, route, road, prepared, hard)
+    if reason:
+        raise ValueError(f"Infeasible start: {reason}")
+    station, offset, heading = initial[:3]
+    root = motion.Node(0, 0, start, None, None, station, offset, heading, (0, 0, 0), [])
+    nodes = [root]
+    edges = []
+    goals = set()
+    children = {}
+    # A four-step steering pulse shifts the car sideways and restores steering.
+    # Try different pulse starts, both directions, and straight driving.
+    for rate in sorted({r * scale for r in cfg.steering_rates_deg_s for scale in (0.125, 0.25, 0.5, 1.0)}):
+        for delay in range(max(1, cfg.horizon_steps - 3)):
+            parent = root
+            for step in range(cfg.horizon_steps):
+                pulse = step - delay
+                steer = (rate, -rate, -rate, rate)[pulse] if 0 <= pulse < 4 else 0
+                key = (parent.node_id, steer)
+                if key not in children:
+                    result, _ = motion.primitive(parent, 0, steer, cfg, route, road, prepared, hard)
+                    children[key] = None
+                    if result:
+                        samples, costs, s, d, psi = result
+                        node = motion.Node(len(nodes), step + 1, samples[-1][1], parent.node_id,
+                                           (0, steer), s, d, psi, costs, samples)
+                        nodes.append(node)
+                        children[key] = node
+                        edges.append((parent.node_id, node.node_id, *costs[:2]))
+                parent = children[key]
+                if parent is None:
+                    break
+            if parent and parent.station >= station + doc["min_progress_m"]:
+                goals.add(parent.node_id)
+    if not goals:
+        raise ValueError("No constant-speed maneuver reaches the encounter goal")
+    sink = len(nodes)
+    edges.extend((i, sink, 0, 0) for i in sorted(goals))
+    lines = [f"{sink + 1} {len(edges)}"]
+    lines.extend(" ".join(map(str, edge)) for edge in edges)
+    return nodes, goals, cfg, "\n".join(lines) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--solver", type=Path, required=True)
+    parser.add_argument("--profile", choices=("safety_first", "corridor_first"), default="safety_first")
+    args = parser.parse_args()
+    nodes, goals, cfg, graph = build_graph(project.load("encounter"))
+    result = subprocess.run([str(args.solver.resolve()), args.profile], input=graph,
+                            capture_output=True, text=True, check=True)
+    ids = list(map(int, result.stdout.split()))
+    if (len(ids) != cfg.horizon_steps + 2 or ids[0] != 0 or ids[-1] != len(nodes)
+            or ids[-2] not in goals or any(i < 0 or i >= len(nodes) for i in ids[:-1])):
+        raise RuntimeError("Solver returned an incomplete path")
+    path = [nodes[i] for i in ids[:-1]]
+    if any(child.parent != parent.node_id for parent, child in zip(path, path[1:])):
+        raise RuntimeError("Solver returned a disconnected path")
+    rows = motion.samples_of(path, cfg, args.profile)
+    folder = project.next_run("planning_encounter")
+    folder.mkdir(parents=True)
+    output = folder / (args.profile + ".csv")
+    project.save_csv(output, rows)
+    print(f"{len(goals)} feasible maneuvers, {len(rows)} samples, "
+          f"{path[-1].station - path[0].station:.2f} m progress")
+    print(output)
+
+
+if __name__ == "__main__":
+    main()

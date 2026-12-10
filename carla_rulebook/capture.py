@@ -133,7 +133,73 @@ def _origin_from_center(cx,cy,yaw,bbox):
 
 """CAPTURE"""
 
-def capture():
+def moving_measurement(carla, world, ego, cone, cfg, template):
+    """Initialize the simulated car at encounter speed and sample one synchronous frame."""
+    from shapely.geometry import MultiPoint
+    from .planning import footprint
+
+    original = world.get_settings()
+    settings = world.get_settings()
+    settings.synchronous_mode = True
+    settings.fixed_delta_seconds = 0.05
+    try:
+        world.apply_settings(settings)
+        direction = ego.get_transform().get_forward_vector()
+        target = float(template['start_state']['v'])
+        ego.set_target_velocity(carla.Vector3D(direction.x * target, direction.y * target,
+                                              direction.z * target))
+        frame = world.tick(12.)
+        snap = world.get_snapshot()
+        if snap.frame != frame:
+            raise RuntimeError('Another client advanced the capture frame')
+        vehicle = measure_snapshot(snap, ego.id)
+        obstacle = measure_snapshot(snap, cone.id)
+        if vehicle is None or obstacle is None:
+            raise RuntimeError('Actor missing from capture frame')
+        yaw = -math.radians(vehicle['yaw'])
+        vx, vy, _ = vehicle['velocity']
+        speed = vx * math.cos(yaw) - vy * math.sin(yaw)
+        if not (template['min_progress_m'] / (cfg.dt_s * cfg.horizon_steps)
+                <= speed <= cfg.speed_max_mps):
+            raise RuntimeError(f'Measured speed {speed:.3f} m/s outside encounter range')
+        angles = [ego.get_wheel_steer_angle(wheel) for wheel in
+                  (carla.VehicleWheelLocation.FL_Wheel, carla.VehicleWheelLocation.FR_Wheel)]
+        cx, cy = _body_center(vehicle, ego.bounding_box)
+        state = State(cx - cfg.wheelbase_m / 2 * math.cos(yaw),
+                      -cy - cfg.wheelbase_m / 2 * math.sin(yaw), yaw, speed,
+                      -math.radians(sum(angles) / 2))
+        model = dict(template['model'], length_m=2*ego.bounding_box.extent.x,
+                     width_m=2*ego.bounding_box.extent.y, speed_initial_mps=speed)
+        modeled = footprint(state, model_from_dict(model))
+
+        def measured_polygon(actor):
+            transform = snap.find(actor.id).get_transform()
+            points = actor.bounding_box.get_world_vertices(transform)
+            return MultiPoint([(p.x, -p.y) for p in points]).convex_hull
+
+        actual = measured_polygon(ego)
+        obstacle_shape = measured_polygon(cone)
+        error = modeled.boundary.hausdorff_distance(actual.boundary)
+        if not math.isfinite(error) or error > 0.10:
+            raise RuntimeError(f'Planner and measured footprint differ by {error:.3f} m')
+        if world.get_snapshot().frame != frame:
+            raise RuntimeError('Capture frame changed while reading wheel angles')
+        return dict(description='Moving Town01 encounter captured from CARLA',
+                    captured_from_carla=True, observed_frame=frame,
+                    elapsed_seconds=snap.timestamp.elapsed_seconds,
+                    initialized_speed_mps=target, front_wheel_angles_carla_deg=angles,
+                    model=model, start_state=asdict(state),
+                    min_progress_m=template['min_progress_m'], hard_margin_m=template['hard_margin_m'],
+                    obstacle_center_cr_xy_m=list(obstacle_shape.centroid.coords[0]),
+                    obstacle_polygon_cr_xy_m=list(obstacle_shape.exterior.coords),
+                    measured_ego_polygon_cr_xy_m=list(actual.exterior.coords),
+                    planner_ego_polygon_cr_xy_m=list(modeled.exterior.coords),
+                    footprint_boundary_error_m=error)
+    finally:
+        world.apply_settings(original)
+
+
+def capture(moving=False):
     # Imports the CARLA Pyhton API and initializes a CARLA Client
     from . import carla_view
     try:import carla
@@ -153,9 +219,10 @@ def capture():
 
     # Get active world and runs it preflight check
     world=c.get_world();carla_view._preflight(world)
-    confirm=input('Capture will temporarily spawn a vehicle and cone (NO driving). Type YES to continue: ')
-    # Reuires user to type YES
-    if confirm!='YES':raise RuntimeError('Capture cancelled')
+    if not moving:
+        confirm=input('Capture will temporarily spawn a vehicle and cone (NO driving). Type YES to continue: ')
+        # Reuires user to type YES
+        if confirm!='YES':raise RuntimeError('Capture cancelled')
 
     bps=world.get_blueprint_library();ego=cone=None
     accepted=None;ok=False
@@ -233,6 +300,8 @@ def capture():
               'observed_frame':accepted['frame'],'captured_from_carla':True,
               'geometry_limitations':['Bounding box is not verified collision mesh',
                                       'A stopped initial state does not identify full drivetrain dynamics']}
+        if moving:
+            data = moving_measurement(carla, world, ego, cone, cfg, template)
         ok=True
     finally:
         # Destroy both temporary actors, even if capture failes
@@ -244,7 +313,7 @@ def capture():
         if not clean:raise RuntimeError('Capture cleanup failed; no scenario written')
     if not ok:raise RuntimeError('No accepted observation')
     for i in range(1,10000):
-        name=f'captured_{i:03d}'
+        name=f'live_encounter_{i:03d}' if moving else f'captured_{i:03d}'
         target=SCENARIOS/(name+'.json')
         if not target.exists():break
     else:raise RuntimeError('All captured scenario names are used')
@@ -252,5 +321,14 @@ def capture():
     # Write a uniquely named file
     # Print and return the captured scenario name
     target.write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8')
+    if moving:
+        print(f"Frame {data['observed_frame']} | measured speed {data['start_state']['v']:.3f} m/s | footprint difference {data['footprint_boundary_error_m']:.3f} m")
     print('Created scenario:',name,'|',target)
     return name
+
+
+if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser(description='Capture one Town01 encounter')
+    parser.add_argument('--moving', action='store_true')
+    capture(moving=parser.parse_args().moving)
