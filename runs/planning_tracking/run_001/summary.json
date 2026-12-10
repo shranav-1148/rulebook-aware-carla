@@ -1,0 +1,13 @@
+{
+  "source_csv": "D:\\carla-rulebook\\runs\\planning_replan\\run_004\\A\\safety_first_frame_762984.csv",
+  "source_frame": 762984,
+  "duration_s": 8.0,
+  "start_position_error_m": 0.19127842170353643,
+  "start_speed_difference_mps": -0.08646069259693778,
+  "planned_progress_m": 31.284912552116957,
+  "actual_progress_m": 30.064742408771522,
+  "max_abs_lateral_error_m": 0.017867272121617515,
+  "final_position_error_m": 1.0288928024062147,
+  "min_sampled_clearance_m": 1.548160649202501,
+  "sampled_intersection": false
+}

@@ -71,15 +71,74 @@ def steering(path, x, y, yaw, speed, wheelbase, max_angle):
     return max(-1.0, min(1.0, -angle/max_angle))
 
 
+def follow_segment(carla, world, ego, route, decision, frame, steps):
+    """Issue one control per tick, then measure the terminal state without advancing."""
+    scenario, rows = decision
+    times = [r["t_s"] for r in rows]
+    if steps * DT > times[-1] + 1e-7:
+        raise ValueError("Control segment exceeds the reference horizon")
+    rear_path = LineString([(r["rear_axle_x_m"], r["rear_axle_y_m"]) for r in rows])
+    center_path = LineString([(r["x_m"], r["y_m"]) for r in rows])
+    obstacle = Polygon(scenario["obstacle_polygon_cr_xy_m"])
+    wheelbase = scenario["model"]["wheelbase_m"]
+    max_angle = math.radians(max(w.max_steer_angle for w in ego.get_physics_control().wheels))
+    if max_angle <= 0:
+        raise ValueError("Vehicle has no steering range")
+    last = None
+    log = []
+    for k in range(steps+1):
+        snap = world.get_snapshot()
+        if snap.frame != frame:
+            raise RuntimeError("Unexpected tick during tracking")
+        actor = snap.find(ego.id)
+        tf = actor.get_transform()
+        corners = ego.bounding_box.get_world_vertices(tf)
+        body = MultiPoint([(p.x, -p.y) for p in corners]).convex_hull
+        x, y = body.centroid.coords[0]
+        yaw = -math.radians(tf.rotation.yaw)
+        velocity = actor.get_velocity()
+        v = velocity.x*math.cos(yaw) - velocity.y*math.sin(yaw)
+        ref = reference(rows, times, k*DT)
+        point = Point(x,y)
+        foot = center_path.project(point)
+        a = center_path.interpolate(max(0, foot-.01))
+        b = center_path.interpolate(min(center_path.length, foot+.01))
+        tangent = math.atan2(b.y-a.y,b.x-a.x)
+        nearest = center_path.interpolate(foot)
+        lateral = -(x-nearest.x)*math.sin(tangent)+(y-nearest.y)*math.cos(tangent)
+        item = dict(t_s=k*DT, frame=frame, source_frame=scenario["observed_frame"], x_m=x, y_m=y, yaw_rad=yaw, speed_mps=v,
+                    reference_x_m=ref["x_m"], reference_y_m=ref["y_m"],
+                    reference_yaw_rad=ref["yaw_rad"], reference_speed_mps=ref["speed_mps"],
+                    station_m=route_projection(route,x,y)[0], lateral_error_m=lateral,
+                    position_error_m=math.hypot(x-ref["x_m"], y-ref["y_m"]),
+                    clearance_m=body.distance(obstacle), intersects=body.intersects(obstacle),
+                    steer=None, throttle=None, brake=None)
+        log.append(item)
+        pose = view.Pose(x,y,yaw)
+        if last is not None:
+            view._draw(world, carla, [last,pose], (255,145,25),times[-1]+2)
+        last = pose
+        if k == steps:
+            break
+        steer = steering(rear_path, x-wheelbase/2*math.cos(yaw), y-wheelbase/2*math.sin(yaw),
+                         yaw, v, wheelbase, max_angle)
+        demand = max(-1., min(1., .6*(ref["speed_mps"]-v)))
+        throttle, brake = max(0., demand), max(0., -demand)
+        ego.apply_control(carla.VehicleControl(steer=steer, throttle=throttle, brake=brake))
+        item.update(steer=steer, throttle=throttle, brake=brake)
+        next_frame = world.tick(12.)
+        if next_frame != frame+1:
+            raise RuntimeError("Another client advanced the tracking frame")
+        frame = next_frame
+        time.sleep(DT)
+    return log
+
+
 def track(folder):
     import carla
 
     scenario, source, rows, times = load_plan(folder)
     route, _, _ = project.assets()
-    rear_path = LineString([(r["rear_axle_x_m"], r["rear_axle_y_m"]) for r in rows])
-    center_path = LineString([(r["x_m"], r["y_m"]) for r in rows])
-    obstacle = Polygon(scenario["obstacle_polygon_cr_xy_m"])
-    wheelbase = scenario["model"]["wheelbase_m"]
     start = view.Pose(rows[0]["x_m"], rows[0]["y_m"], rows[0]["yaw_rad"])
     poses = [view.Pose(r["x_m"], r["y_m"], r["yaw_rad"]) for r in rows]
     client = carla.Client("127.0.0.1", 2000)
@@ -88,7 +147,6 @@ def track(folder):
         raise RuntimeError("CARLA 0.9.16 client and server required")
     world = client.get_world()
     view._preflight(world)
-    log = []
     with ExitStack() as cleanup:
         old = world.get_settings()
         cleanup.callback(world.apply_settings, old)
@@ -119,63 +177,13 @@ def track(folder):
         cone.set_simulate_physics(False)
         for _ in range(30):
             world.tick(12.)
-        wheels = ego.get_physics_control().wheels
-        max_angle = math.radians(max(w.max_steer_angle for w in wheels))
-        if max_angle <= 0:
-            raise ValueError("Vehicle has no steering range")
         spectator.set_transform(view._camera(carla, poses[len(poses)//2], z, True))
         view._draw(world, carla, poses, (30,210,255), times[-1]+2)
         direction = ego.get_transform().get_forward_vector()
         speed = scenario["start_state"]["v"]
         ego.set_target_velocity(carla.Vector3D(direction.x*speed, direction.y*speed, direction.z*speed))
-        last = None
         frame = world.tick(12.)
-        steps = round(times[-1]/DT)
-        for k in range(steps+1):
-            snap = world.get_snapshot()
-            if snap.frame != frame:
-                raise RuntimeError("Unexpected tick during tracking")
-            actor = snap.find(ego.id)
-            tf = actor.get_transform()
-            corners = ego.bounding_box.get_world_vertices(tf)
-            body = MultiPoint([(p.x, -p.y) for p in corners]).convex_hull
-            x, y = body.centroid.coords[0]
-            yaw = -math.radians(tf.rotation.yaw)
-            velocity = actor.get_velocity()
-            v = velocity.x*math.cos(yaw) - velocity.y*math.sin(yaw)
-            ref = reference(rows, times, k*DT)
-            point = Point(x,y)
-            foot = center_path.project(point)
-            a = center_path.interpolate(max(0, foot-.01))
-            b = center_path.interpolate(min(center_path.length, foot+.01))
-            tangent = math.atan2(b.y-a.y,b.x-a.x)
-            nearest = center_path.interpolate(foot)
-            lateral = -(x-nearest.x)*math.sin(tangent)+(y-nearest.y)*math.cos(tangent)
-            item = dict(t_s=k*DT, frame=frame, x_m=x, y_m=y, yaw_rad=yaw, speed_mps=v,
-                        reference_x_m=ref["x_m"], reference_y_m=ref["y_m"],
-                        reference_yaw_rad=ref["yaw_rad"], reference_speed_mps=ref["speed_mps"],
-                        station_m=route_projection(route,x,y)[0], lateral_error_m=lateral,
-                        position_error_m=math.hypot(x-ref["x_m"], y-ref["y_m"]),
-                        clearance_m=body.distance(obstacle), intersects=body.intersects(obstacle),
-                        steer=None, throttle=None, brake=None)
-            log.append(item)
-            pose = view.Pose(x,y,yaw)
-            if last is not None:
-                view._draw(world, carla, [last,pose], (255,145,25),times[-1]+2)
-            last = pose
-            if k == steps:
-                break
-            steer = steering(rear_path, x-wheelbase/2*math.cos(yaw), y-wheelbase/2*math.sin(yaw),
-                             yaw, v, wheelbase, max_angle)
-            demand = max(-1., min(1., .6*(ref["speed_mps"]-v)))
-            throttle, brake = max(0., demand), max(0., -demand)
-            ego.apply_control(carla.VehicleControl(steer=steer, throttle=throttle, brake=brake))
-            item.update(steer=steer, throttle=throttle, brake=brake)
-            next_frame = world.tick(12.)
-            if next_frame != frame+1:
-                raise RuntimeError("Another client advanced the tracking frame")
-            frame = next_frame
-            time.sleep(DT)
+        log = follow_segment(carla, world, ego, route, (scenario, rows), frame, round(times[-1]/DT))
     summary = dict(source_csv=str(source.resolve()), source_frame=scenario["observed_frame"],
                    duration_s=log[-1]["t_s"], start_position_error_m=log[0]["position_error_m"],
                    start_speed_difference_mps=log[0]["speed_mps"]-rows[0]["speed_mps"],

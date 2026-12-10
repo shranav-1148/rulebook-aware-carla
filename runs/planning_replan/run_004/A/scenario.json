@@ -1,0 +1,147 @@
+{
+  "description": "Moving Town01 encounter captured from CARLA",
+  "ego_actor_id": 215,
+  "obstacle_actor_id": 216,
+  "measured_body_center_cr_xy_m": [
+    384.39525604187475,
+    1.993270683782036
+  ],
+  "captured_from_carla": true,
+  "observed_frame": 762984,
+  "elapsed_seconds": 3473.750904150307,
+  "initialized_speed_mps": 4.0,
+  "front_wheel_angles_carla_deg": [
+    0.0,
+    0.0
+  ],
+  "model": {
+    "dt_s": 1.0,
+    "horizon_steps": 8,
+    "integration_dt_s": 0.1,
+    "speed_initial_mps": 3.911573224562036,
+    "speed_min_mps": 0.0,
+    "speed_max_mps": 8.0,
+    "accelerations_mps2": [
+      -1.0,
+      0.0,
+      1.0
+    ],
+    "steering_rates_deg_s": [
+      -8.0,
+      -4.0,
+      0.0,
+      4.0,
+      8.0
+    ],
+    "max_abs_steering_deg": 25.0,
+    "wheelbase_m": 2.7,
+    "max_lateral_accel_mps2": 3.0,
+    "length_m": 4.791779518127441,
+    "width_m": 2.163450002670288,
+    "road_area_tolerance_m2": 1e-05,
+    "max_abs_route_offset_m": 2.5,
+    "max_abs_heading_error_deg": 35.0,
+    "obstacle_station_m": 21.0,
+    "obstacle_offset_m": -2.4,
+    "obstacle_radius_m": 0.65,
+    "clearance_margin_m": 1.6,
+    "station_bin_m": 2.0,
+    "lateral_bin_m": 0.25,
+    "heading_bin_deg": 5.0,
+    "speed_bin_mps": 1.0,
+    "steering_bin_deg": 4.0,
+    "beam_width": 200
+  },
+  "start_state": {
+    "x": 385.74509747442494,
+    "y": 1.9927132484592482,
+    "yaw": 3.1410626845328675,
+    "v": 3.911573224562036,
+    "steer": -0.0
+  },
+  "min_progress_m": 24.0,
+  "hard_margin_m": 0.1,
+  "obstacle_center_cr_xy_m": [
+    363.5922546386719,
+    4.404564857482909
+  ],
+  "obstacle_polygon_cr_xy_m": [
+    [
+      363.42022705078125,
+      4.232530117034912
+    ],
+    [
+      363.42022705078125,
+      4.576599597930908
+    ],
+    [
+      363.7642822265625,
+      4.576599597930908
+    ],
+    [
+      363.7642822265625,
+      4.232530117034912
+    ],
+    [
+      363.42022705078125,
+      4.232530117034912
+    ]
+  ],
+  "measured_ego_polygon_cr_xy_m": [
+    [
+      386.7907409667969,
+      0.910118818283081
+    ],
+    [
+      381.99896240234375,
+      0.9126579761505127
+    ],
+    [
+      381.9986267089844,
+      0.9129750728607178
+    ],
+    [
+      381.9997863769531,
+      3.0764248371124268
+    ],
+    [
+      386.79156494140625,
+      3.073885679244995
+    ],
+    [
+      386.7918701171875,
+      3.07356858253479
+    ],
+    [
+      386.7907409667969,
+      0.910118818283081
+    ]
+  ],
+  "planner_ego_polygon_cr_xy_m": [
+    [
+      381.998634960658,
+      0.9129736046046661
+    ],
+    [
+      381.9997815221619,
+      3.076423303453888
+    ],
+    [
+      386.79156036736254,
+      3.073883808700547
+    ],
+    [
+      386.79041380585863,
+      0.9104341098513251
+    ],
+    [
+      381.998634960658,
+      0.9129736046046661
+    ]
+  ],
+  "footprint_boundary_error_m": 0.0004543600472273924,
+  "name": "shadow_frame_762984",
+  "feasible_maneuvers": 31,
+  "progress_m": 31.284912552116957,
+  "trajectory_start_error_m": 0.0002237292461348584
+}

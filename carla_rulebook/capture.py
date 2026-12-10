@@ -154,12 +154,13 @@ def plan_frame(world, scenario, solver):
     return scenario, rows
 
 
-def save_decisions(decisions):
+def save_decisions(decisions, tracking=None):
     from tempfile import TemporaryDirectory
     from . import project
 
     paired = len(decisions) == 2
-    folder = project.next_run('planning_replan' if paired else 'planning_shadow')
+    group = 'planning_replan' if paired else 'planning_shadow'
+    folder = project.next_run('planning_closed_loop' if tracking else group)
     folder.parent.mkdir(parents=True, exist_ok=True)
     paths = []
     with TemporaryDirectory(dir=folder.parent) as staging:
@@ -173,6 +174,10 @@ def save_decisions(decisions):
             csv_path = dest / f'safety_first_frame_{scenario["observed_frame"]}.csv'
             project.save_csv(csv_path, rows)
             paths.extend((record.relative_to(result), csv_path.relative_to(result)))
+        if tracking:
+            commands, summary = tracking
+            project.save_csv(result / 'controls.csv', commands)
+            (result / 'summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
         result.rename(folder)
     for path in paths:
         print(folder / path)
@@ -259,7 +264,62 @@ def read_frame(carla, world, ego, cone, cfg, template, target, frame):
                 footprint_boundary_error_m=error)
 
 
-def moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver=None, replan=False):
+def drive_and_replan(carla, world, ego, cone, cfg, template, target, solver, first):
+    from . import carla_view as view
+    from .track import DT, follow_segment
+
+    route, _, _ = assets()
+    frame_a = first[0]['observed_frame']
+    z = ego.get_location().z
+    spectator = world.get_spectator()
+    previous = spectator.get_transform()
+
+    def draw(decision, color):
+        poses = [view.Pose(r['x_m'], r['y_m'], r['yaw_rad']) for r in decision[1]]
+        view._draw(world, carla, poses, color, 10.)
+        return poses[len(poses)//2]
+
+    try:
+        mid = draw(first, (30,210,255))
+        spectator.set_transform(view._camera(carla, mid, z, True))
+        a = follow_segment(carla, world, ego, route, first, frame_a, 10)
+        frame_b = a[-1]['frame']
+        measured = read_frame(carla, world, ego, cone, cfg, template, target, frame_b)
+        elapsed = measured['elapsed_seconds'] - first[0]['elapsed_seconds']
+        if frame_b != frame_a+10 or not math.isclose(elapsed, 10*DT, abs_tol=0.001):
+            raise RuntimeError('Unexpected handoff frame or simulation time')
+        second = plan_frame(world, measured, solver)
+        draw(second, (150,255,90))
+        b = follow_segment(carla, world, ego, route, second, frame_b,
+                           round(second[1][-1]['t_s']/DT))
+    finally:
+        spectator.set_transform(previous)
+
+    # Each row is a pre-command measurement. B replaces A's terminal-only row.
+    controls = a[:-1] + b[:-1]
+    for row in controls:
+        row['run_time_s'] = (row['frame'] - frame_a)*DT
+    summary = dict(ego_actor_id=ego.id, cone_actor_id=cone.id,
+                   frame_A=frame_a, frame_B=frame_b, elapsed_A_s=elapsed,
+                   measured_displacement_A_m=math.dist(first[0]['measured_body_center_cr_xy_m'],
+                                                       measured['measured_body_center_cr_xy_m']),
+                   commands_A=len(a)-1, commands_B=len(b)-1,
+                   first_B_command_frame=b[0]['frame'], first_B_reference_time_s=b[0]['t_s'],
+                   switch_start_error_m=b[0]['position_error_m'],
+                   duration_s=(b[-1]['frame']-frame_a)*DT,
+                   B_planned_progress_m=measured['progress_m'],
+                   B_actual_progress_m=b[-1]['station_m']-b[0]['station_m'],
+                   B_max_abs_lateral_error_m=max(abs(r['lateral_error_m']) for r in b),
+                   B_final_position_error_m=b[-1]['position_error_m'],
+                   B_min_sampled_clearance_m=min(r['clearance_m'] for r in b),
+                   B_sampled_intersection=any(r['intersects'] for r in b),
+                   terminal_measurement=b[-1])
+    folder = save_decisions([first, second], (controls, summary))
+    print(json.dumps(summary, indent=2))
+    return folder
+
+
+def moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver=None, replan=False, closed_loop=False):
     """Initialize the simulated car at encounter speed and sample one synchronous frame."""
     original = world.get_settings()
     settings = world.get_settings()
@@ -276,6 +336,8 @@ def moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver=Non
         if shadow_solver is None:
             return observation
         decisions = [plan_frame(world, observation, shadow_solver)]
+        if closed_loop:
+            return drive_and_replan(carla, world, ego, cone, cfg, template, target, shadow_solver, decisions[0])
         if replan:
             for offset in range(1, 11):
                 if world.tick(12.) != frame + offset:
@@ -295,7 +357,7 @@ def moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver=Non
         world.apply_settings(original)
 
 
-def capture(moving=False, shadow_solver=None, replan=False):
+def capture(moving=False, shadow_solver=None, replan=False, closed_loop=False):
     # Imports the CARLA Pyhton API and initializes a CARLA Client
     from . import carla_view
     try:import carla
@@ -397,7 +459,7 @@ def capture(moving=False, shadow_solver=None, replan=False):
               'geometry_limitations':['Bounding box is not verified collision mesh',
                                       'A stopped initial state does not identify full drivetrain dynamics']}
         if moving:
-            data = moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver, replan)
+            data = moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver, replan, closed_loop)
         ok=True
     finally:
         # Destroy both temporary actors, even if capture failes
@@ -409,7 +471,7 @@ def capture(moving=False, shadow_solver=None, replan=False):
         if not clean:raise RuntimeError('Capture cleanup failed; no scenario written')
     if not ok:raise RuntimeError('No accepted observation')
     if shadow_solver is not None:
-        print('Shadow overlay completed |', data)
+        print('Closed-loop tracking completed |' if closed_loop else 'Shadow overlay completed |', data)
         return data
     for i in range(1,10000):
         name=f'live_encounter_{i:03d}' if moving else f'captured_{i:03d}'
@@ -430,12 +492,15 @@ if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description='Capture one Town01 encounter')
     parser.add_argument('--moving', action='store_true')
-    parser.add_argument('--shadow', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--closed-loop', action='store_true', help='Drive ten ticks under A, then track B')
+    mode.add_argument('--shadow', action='store_true')
     parser.add_argument('--solver', type=Path, default=Path('planner.exe'))
     parser.add_argument('--replan', action='store_true', help='Plan twice, ten coasting ticks apart')
     args = parser.parse_args()
     if args.replan and not args.shadow:
         parser.error('--replan requires --moving --shadow')
-    if args.shadow and (not args.moving or not args.solver.is_file()):
-        parser.error('--shadow requires --moving and an existing --solver executable')
-    capture(moving=args.moving, shadow_solver=args.solver if args.shadow else None, replan=args.replan)
+    if (args.shadow or args.closed_loop) and (not args.moving or not args.solver.is_file()):
+        parser.error('Planning requires --moving and an existing --solver executable')
+    capture(moving=args.moving, shadow_solver=args.solver if args.shadow or args.closed_loop else None,
+            replan=args.replan, closed_loop=args.closed_loop)
