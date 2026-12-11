@@ -13,6 +13,19 @@ from .geometry import route_projection
 DT = track.DT
 INTERVAL = 10
 TIMEOUT = 30.
+EDGE_MARGIN_M = .12
+
+# Town01 Model 3, low-speed bend. Fit from measured yaw increments, using
+# sum(v * tan(mean wheel angle) * dt / wheelbase) over each half second.
+WHEEL_CURVATURE_GAIN = .88
+# Local conversion from equivalent bicycle angle to normalized CARLA input.
+# The low-speed data gives about 54-57 deg per unit, not a full-lock angle.
+COMMAND_GAIN_DEG = 55.
+
+
+def bicycle_state(measured):
+    return replace(measured, steer=math.atan(WHEEL_CURVATURE_GAIN * math.tan(measured.steer)))
+
 NAME = "curved_encounter"
 
 
@@ -64,17 +77,29 @@ def measure(carla, world, ego, frame, ref):
                   left_wheel_carla_deg=left, right_wheel_carla_deg=right,
                   steering_deg=math.degrees(q.steer), station_m=s, offset_m=d,
                   heading_error_deg=math.degrees(planning.wrap(yaw-tangent)),
+                  edge_clearance_m=body.distance(ref.geometry.road.boundary),
                   outside_m2=body.difference(ref.geometry.road).area)
     return q, record, list(body.exterior.coords)
 
 
 def plan(folder, ref, q, solver, profile, frame, stats):
     candidates = curve_motion.generate(ref, q)
+    boundary = ref.geometry.road.boundary
+    # A measured state inside the margin must recover it over one second.
+    initial = min(EDGE_MARGIN_M, planning.footprint(q, ref.cfg).distance(boundary))
     table = []
     count = 0
     for i, c in enumerate(candidates):
+        clearance = None
+        if not c.reason:
+            gaps = [(t, planning.footprint(state, ref.cfg).distance(boundary))
+                    for t, state, *_ in c.samples[1:]]
+            clearance = min(gap for _, gap in gaps)
+            if any(gap < initial + (EDGE_MARGIN_M-initial)*min(1., t)
+                   for t, gap in gaps):
+                c.reason = "road_clearance"
         count += int(not c.reason)
-        table.append(dict(candidate=i, target_offset_m=c.target, preview_shift_m=c.lead,
+        table.append(dict(candidate=i, min_edge_clearance_m=clearance, target_offset_m=c.target, preview_shift_m=c.lead,
                           status=c.reason or "feasible", graph_vertex="" if c.reason else count,
                           last_valid_station_m=c.samples[-1][2], corridor_cost="" if c.reason else c.cost))
     project.save_csv(folder / "candidates.csv", table)
@@ -84,20 +109,23 @@ def plan(folder, ref, q, solver, profile, frame, stats):
     built, ids = curve_motion.build_graph(ref, q, candidates)
     (folder / "graph.txt").write_text(built[-1], encoding="ascii")
     chosen, rows, cost = curve_motion.solve(built, ids, candidates, solver, profile)
-    stats.update(candidate=chosen, corridor_cost=cost, planned_end_m=rows[-1]["station_m"])
+    stats.update(min_planned_clearance_m=table[chosen]["min_edge_clearance_m"], candidate=chosen, corridor_cost=cost, planned_end_m=rows[-1]["station_m"])
     for row in rows:
         row["source_frame"] = frame
     project.save_csv(folder / "selected_trajectory.csv", rows)
     return rows
 
 
-def control(q, sample, rows, times, path, center, elapsed, wheelbase, max_angle):
+def control(q, sample, rows, times, path, center, elapsed, wheelbase, max_angle, steering_limit_deg):
     target = track.reference(rows, times, elapsed)
     x, y = sample["x_m"], sample["y_m"]
     sample.update(reference_x_m=target["x_m"], reference_y_m=target["y_m"],
                   position_error_m=math.hypot(x-target["x_m"], y-target["y_m"]),
                   path_distance_m=center.distance(Point(x, y)))
-    steer = track.steering(path, q.x, q.y, q.yaw, q.v, wheelbase, max_angle)
+    gain = min(max_angle, math.radians(COMMAND_GAIN_DEG))
+    request = track.steering(path, q.x, q.y, q.yaw, q.v, wheelbase, gain)
+    limit = min(1., math.radians(steering_limit_deg) / max_angle)
+    steer = max(-limit, min(limit, request))
     demand = max(-1., min(1., .6 * (target["speed_mps"] - q.v)))
     return dict(steer=steer, throttle=max(0., demand), brake=max(0., -demand))
 
@@ -107,7 +135,8 @@ def drive(carla, world, ego, ref, frame, solver, profile, overlay, root):
     log, decisions = [], []
     reason = "tracking_failure"
     report = dict(profile=profile, encounter_name=NAME, ego_actor_id=ego.id, start_frame=initial,
-                  goal_station_m=ref.finish, timeout_s=TIMEOUT, route=ref.geometry.report,
+                  goal_station_m=ref.finish, timeout_s=TIMEOUT, edge_margin_m=EDGE_MARGIN_M, route=ref.geometry.report,
+                  wheel_curvature_gain=WHEEL_CURVATURE_GAIN, command_gain_deg=COMMAND_GAIN_DEG,
                   solver_sha256=project.sha256(solver))
     try:
         maximum = math.radians(max(w.max_steer_angle for w in ego.get_physics_control().wheels))
@@ -116,7 +145,9 @@ def drive(carla, world, ego, ref, frame, solver, profile, overlay, root):
         remaining = 0
         while True:
             reason = "tracking_failure"
-            q, row, polygon = measure(carla, world, ego, frame, ref)
+            measured, row, polygon = measure(carla, world, ego, frame, ref)
+            q = bicycle_state(measured)
+            row["model_steering_deg"] = math.degrees(q.steer)
             row.update(t_s=(frame-initial)*DT, source_frame=None, reference_frame=None, reference_x_m=None,
                        reference_y_m=None, position_error_m=None, path_distance_m=None,
                        steer=None, throttle=None, brake=None)
@@ -124,7 +155,7 @@ def drive(carla, world, ego, ref, frame, solver, profile, overlay, root):
                 overlay.draw([(r["x_m"], r["y_m"]) for r in (log[-1], row)], (40,255,80), TIMEOUT, .14)
                 row["reference_frame"] = source
                 command = control(q, row, rows, times, path, center, (frame-source)*DT,
-                                  ref.cfg.wheelbase_m, maximum)
+                                  ref.cfg.wheelbase_m, maximum, ref.cfg.max_abs_steering_deg)
             log.append(row)
             if row["outside_m2"] > ref.cfg.road_area_tolerance_m2:
                 reason = "road_departure"
@@ -142,14 +173,15 @@ def drive(carla, world, ego, ref, frame, solver, profile, overlay, root):
                 folder = root / f"decision_{index:02d}"
                 folder.mkdir()
                 stats = dict(decision=index, frame=source, station_m=row["station_m"], speed_mps=q.v,
-                             steering_deg=row["steering_deg"], feasible=None, candidate=None,
+                             steering_deg=row["steering_deg"], min_planned_clearance_m=None, feasible=None, candidate=None,
                              corridor_cost=None, planned_end_m=None, commands=0)
                 decisions.append(stats)
                 write(folder / "scenario.json", dict(encounter_name=NAME, observed_frame=source,
                       captured_from_carla=True, profile=profile, start_state=asdict(q),
+                      measured_state=asdict(measured), wheel_curvature_gain=WHEEL_CURVATURE_GAIN,
                       measured_ego_polygon_cr_xy_m=polygon, goal_station_m=ref.finish,
                       model=asdict(replace(ref.cfg, speed_initial_mps=q.v))))
-                _, invalid = ref.measure(q)
+                _, invalid = ref.measure(measured)
                 if invalid or q.v <= 0:
                     raise ValueError(invalid or "Non-positive forward speed")
                 reason = "solver_failure"
@@ -165,9 +197,9 @@ def drive(carla, world, ego, ref, frame, solver, profile, overlay, root):
                 # Preserve the incoming segment's tracking error at the switch.
                 if row["reference_frame"] is None:
                     row["reference_frame"] = source
-                    command = control(q, row, rows, times, path, center, 0., ref.cfg.wheelbase_m, maximum)
+                    command = control(q, row, rows, times, path, center, 0., ref.cfg.wheelbase_m, maximum, ref.cfg.max_abs_steering_deg)
                 else:
-                    command = control(q, dict(row), rows, times, path, center, 0., ref.cfg.wheelbase_m, maximum)
+                    command = control(q, dict(row), rows, times, path, center, 0., ref.cfg.wheelbase_m, maximum, ref.cfg.max_abs_steering_deg)
                 print(f"Frame {frame} | station {row['station_m']:.2f} m | {q.v:.3f} m/s | "
                       f"steering {row['steering_deg']:.2f} deg | {stats['feasible']} feasible | "
                       f"candidate {stats['candidate']}", flush=True)
@@ -190,7 +222,8 @@ def drive(carla, world, ego, ref, frame, solver, profile, overlay, root):
     finally:
         if log:
             project.save_csv(root / "tracking.csv", log)
-            report.update(terminal_frame=log[-1]["frame"], duration_s=log[-1]["t_s"],
+            report.update(min_measured_clearance_m=min(r["edge_clearance_m"] for r in log),
+                          terminal_frame=log[-1]["frame"], duration_s=log[-1]["t_s"],
                           final_station_m=log[-1]["station_m"],
                           actual_route_progress_m=log[-1]["station_m"]-log[0]["station_m"])
             for field in ("position_error_m", "path_distance_m", "offset_m", "heading_error_deg",
@@ -254,7 +287,7 @@ def run(solver, profile):
         overlay = Overlay(carla, world, geometry, spectator, z)
         root = project.next_run("planning_to_goal_"+NAME)
         root.mkdir(parents=True)
-        print(f"Curved driving | {profile} | finish {ref.finish:.3f} m | {root}", flush=True)
+        print(f"Curved driving | yaw gain {WHEEL_CURVATURE_GAIN:.2f} | edge margin {EDGE_MARGIN_M:.2f} m | {profile} | finish {ref.finish:.3f} m | {root}", flush=True)
         direction = ego.get_transform().get_forward_vector()
         ego.set_target_velocity(carla.Vector3D(4.*direction.x, 4.*direction.y, 4.*direction.z))
         return drive(carla, world, ego, ref, world.tick(12.), solver, profile, overlay, root)
