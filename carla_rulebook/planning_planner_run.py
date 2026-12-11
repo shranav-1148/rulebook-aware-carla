@@ -1,5 +1,6 @@
 """Run the planning repo solver on a small Town01 bicycle-motion graph."""
 import argparse
+import math
 import subprocess
 from pathlib import Path
 
@@ -26,28 +27,39 @@ def build_graph(doc):
     children = {}
     # A four-step steering pulse shifts the car sideways and restores steering.
     # Try different pulse starts, both directions, and straight driving.
-    for rate in sorted({r * scale for r in cfg.steering_rates_deg_s for scale in (0.125, 0.25, 0.5, 1.0)}):
-        for delay in range(max(1, cfg.horizon_steps - 3)):
-            parent = root
-            for step in range(cfg.horizon_steps):
-                pulse = step - delay
-                steer = (rate, -rate, -rate, rate)[pulse] if 0 <= pulse < 4 else 0
-                key = (parent.node_id, steer)
-                if key not in children:
-                    result, _ = motion.primitive(parent, 0, steer, cfg, route, road, prepared, hard)
-                    children[key] = None
-                    if result:
-                        samples, costs, s, d, psi = result
-                        node = motion.Node(len(nodes), step + 1, samples[-1][1], parent.node_id,
-                                           (0, steer), s, d, psi, costs, samples)
-                        nodes.append(node)
-                        children[key] = node
-                        edges.append((parent.node_id, node.node_id, *costs[:2]))
-                parent = children[key]
-                if parent is None:
-                    break
-            if parent and parent.station >= station + doc["min_progress_m"]:
-                goals.add(parent.node_id)
+    max_rate = max(abs(r) for r in cfg.steering_rates_deg_s)
+    # A zero steering rate holds the measured wheel angle. If all original
+    # candidates fail, also try unwinding that angle before the lateral pulse.
+    recovery_steps = (min(cfg.horizon_steps, math.ceil(abs(math.degrees(start.steer)) /
+                      (max_rate * cfg.dt_s))) if max_rate else 0)
+    prefixes = (0, recovery_steps) if recovery_steps else (0,)
+    for prefix_steps in prefixes:
+        for rate in sorted({r * scale for r in cfg.steering_rates_deg_s for scale in (0.125, 0.25, 0.5, 1.0)}):
+            for delay in range(max(1, cfg.horizon_steps - prefix_steps - 3)):
+                parent = root
+                for step in range(cfg.horizon_steps):
+                    pulse = step - prefix_steps - delay
+                    steer = (rate, -rate, -rate, rate)[pulse] if 0 <= pulse < 4 else 0
+                    if step < prefix_steps:
+                        steer = max(-max_rate, min(max_rate, -math.degrees(parent.state.steer) / cfg.dt_s))
+                    key = (parent.node_id, steer)
+                    if key not in children:
+                        result, _ = motion.primitive(parent, 0, steer, cfg, route, road, prepared, hard)
+                        children[key] = None
+                        if result:
+                            samples, costs, s, d, psi = result
+                            node = motion.Node(len(nodes), step + 1, samples[-1][1], parent.node_id,
+                                               (0, steer), s, d, psi, costs, samples)
+                            nodes.append(node)
+                            children[key] = node
+                            edges.append((parent.node_id, node.node_id, *costs[:2]))
+                    parent = children[key]
+                    if parent is None:
+                        break
+                if parent and parent.station >= station + doc["min_progress_m"]:
+                    goals.add(parent.node_id)
+        if goals:
+            break
     if not goals:
         raise ValueError("No constant-speed maneuver reaches the encounter goal")
     sink = len(nodes)
@@ -55,6 +67,7 @@ def build_graph(doc):
     lines = [f"{sink + 1} {len(edges)}"]
     lines.extend(" ".join(map(str, edge)) for edge in edges)
     return nodes, goals, cfg, "\n".join(lines) + "\n"
+
 
 def solve_scenario(scenario, solver, profile):
     nodes, goals, cfg, graph = build_graph(scenario)
@@ -80,23 +93,13 @@ def main():
     args = parser.parse_args()
     scenario = project.load(args.scenario)
     print("Planning from", args.scenario, "| frame", scenario.get("observed_frame", "unknown"))
-    nodes, goals, cfg, graph = build_graph(scenario)
-    result = subprocess.run([str(args.solver.resolve()), args.profile], input=graph,
-                            capture_output=True, text=True, check=True)
-    ids = list(map(int, result.stdout.split()))
-    if (len(ids) != cfg.horizon_steps + 2 or ids[0] != 0 or ids[-1] != len(nodes)
-            or ids[-2] not in goals or any(i < 0 or i >= len(nodes) for i in ids[:-1])):
-        raise RuntimeError("Solver returned an incomplete path")
-    path = [nodes[i] for i in ids[:-1]]
-    if any(child.parent != parent.node_id for parent, child in zip(path, path[1:])):
-        raise RuntimeError("Solver returned a disconnected path")
-    rows = motion.samples_of(path, cfg, args.profile)
+    rows, count, progress = solve_scenario(scenario, args.solver, args.profile)
     folder = project.next_run("planning_" + args.scenario)
     folder.mkdir(parents=True)
     output = folder / (args.profile + ".csv")
     project.save_csv(output, rows)
-    print(f"{len(goals)} feasible maneuvers, {len(rows)} samples, "
-          f"{path[-1].station - path[0].station:.2f} m progress")
+    print(f"{count} feasible maneuvers, {len(rows)} samples, "
+          f"{progress:.2f} m progress")
     print(output)
     if args.show:
         from .carla_view import run
