@@ -70,7 +70,13 @@ def build_graph(doc):
 
 
 def solve_scenario(scenario, solver, profile):
-    nodes, goals, cfg, graph = build_graph(scenario)
+    built = build_graph(scenario)
+    rows, path = select_graph(built, solver, profile)
+    return rows, len(built[1]), path[-1].station - path[0].station
+
+
+def select_graph(built, solver, profile):
+    nodes, goals, cfg, graph = built
     result = subprocess.run([str(solver.resolve()), profile], input=graph,
                             capture_output=True, text=True, check=True)
     ids = list(map(int, result.stdout.split()))
@@ -81,7 +87,7 @@ def solve_scenario(scenario, solver, profile):
     if any(child.parent != parent.node_id for parent, child in zip(path, path[1:])):
         raise RuntimeError("Solver returned a disconnected path")
     rows = motion.samples_of(path, cfg, profile)
-    return rows, len(goals), path[-1].station - path[0].station
+    return rows, path
 
 
 def main():
