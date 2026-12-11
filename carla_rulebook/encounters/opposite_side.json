@@ -1,0 +1,6 @@
+{
+  "base_scenario": "encounter",
+  "cone_station_m": 21.0,
+  "cone_offset_m": 2.4,
+  "goal_station_m": 45.0
+}

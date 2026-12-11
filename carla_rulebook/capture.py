@@ -9,7 +9,7 @@ from pathlib import Path
 import json
 import math
 from .project import load,SCENARIOS,assets
-from .geometry import route_projection
+from .geometry import route_projection, world_xy
 from .planning import body_center,model_from_dict,State
 
 @dataclass(frozen=True)
@@ -333,7 +333,9 @@ def drive_repeated(carla, world, ego, cone, cfg, template, target, solver, start
 
     ticks = 10
     route, _, _ = assets()
-    folder = project.next_run('planning_to_goal' if to_goal else 'planning_repeat')
+    group = 'planning_to_goal' if to_goal else 'planning_repeat'
+    name = template.get('encounter_name', 'encounter')
+    folder = project.next_run(group if name == 'encounter' else group+'_'+name)
     folder.mkdir(parents=True)
     print('Repeated planning run |', profile, '|', folder)
     spectator = world.get_spectator()
@@ -342,7 +344,10 @@ def drive_repeated(carla, world, ego, cone, cfg, template, target, solver, start
                    start_frame=start, decisions=0, completed_segments=0, commands=0,
                    max_abs_lateral_error_m=0., min_sampled_clearance_m=None,
                    sampled_intersection=False)
-    finish = GOAL_STATION_M if to_goal else None
+    finish = template.get('goal_station_m', GOAL_STATION_M) if to_goal else None
+    requested = template['obstacle_center_cr_xy_m']
+    summary.update(encounter_name=name, requested_cone_cr_xy_m=requested,
+                   requested_cone_station_offset_m=route_projection(route, *requested)[:2])
     max_commands = round(GOAL_TIMEOUT_S/DT) if to_goal else 17*ticks
     if to_goal:
         summary.update(goal_station_m=finish, final_station_m=None, timeout_s=GOAL_TIMEOUT_S)
@@ -368,6 +373,13 @@ def drive_repeated(carla, world, ego, cone, cfg, template, target, solver, start
                 if to_goal:
                     observation['goal_station_m'] = finish
                     summary['final_station_m'] = route_projection(route, *observation['measured_body_center_cr_xy_m'])[0]
+                measured = observation['obstacle_center_cr_xy_m']
+                placement = route_projection(route, *measured)[:2]
+                observation.update(encounter_name=name, requested_cone_cr_xy_m=requested,
+                                   measured_cone_station_offset_m=placement)
+                if number == 1:
+                    summary.update(measured_cone_cr_xy_m=measured, measured_cone_station_offset_m=placement)
+                    print(f'{name} | measured cone station {placement[0]:.3f} m, offset {placement[1]:+.3f} m')
                 observation['profile'] = profile
                 record = dest/'scenario.json'
                 record.write_text(json.dumps(observation, indent=2), encoding='utf-8')
@@ -401,6 +413,10 @@ def drive_repeated(carla, world, ego, cone, cfg, template, target, solver, start
                     first_station = segment[0]['station_m']
                 clearance = min(r['clearance_m'] for r in segment)
                 previous = summary['min_sampled_clearance_m']
+                if previous is None or clearance < previous:
+                    closest = min(segment, key=lambda row: row['clearance_m'])
+                    summary['signed_centerline_offset_at_min_clearance_m'] = route_projection(
+                        route, closest['x_m'], closest['y_m'])[1]
                 summary.update(completed_segments=number, commands=segment[-1]['frame']-start,
                                terminal_frame=segment[-1]['frame'], duration_s=(segment[-1]['frame']-start)*DT,
                                actual_route_progress_m=segment[-1]['station_m']-first_station,
@@ -477,15 +493,36 @@ def moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver=Non
         world.apply_settings(original)
 
 
-def capture(moving=False, shadow_solver=None, replan=False, closed_loop=False, repeat=False, profile='safety_first', to_goal=False):
+def encounter_template(name, route):
+    if name == 'encounter':
+        doc = load(name)
+    else:
+        config = json.loads((Path(__file__).parent / 'encounters' / (name+'.json')).read_text(encoding='utf-8'))
+        doc = load(config['base_scenario'])
+        station, offset = config['cone_station_m'], config['cone_offset_m']
+        finish = config['goal_station_m']
+        if not (0 <= station < finish <= route[-1][0] and math.isfinite(offset)):
+            raise ValueError('Invalid cone placement or finish station')
+        center = world_xy(route, station, offset)
+        old = doc['obstacle_center_cr_xy_m']
+        doc['obstacle_polygon_cr_xy_m'] = [[center[0]+x-old[0], center[1]+y-old[1]]
+                                            for x,y in doc['obstacle_polygon_cr_xy_m']]
+        doc.update(obstacle_center_cr_xy_m=list(center), goal_station_m=finish)
+        doc['model'].update(obstacle_station_m=station, obstacle_offset_m=offset)
+    doc['encounter_name'] = name
+    return doc
+
+
+def capture(moving=False, shadow_solver=None, replan=False, closed_loop=False, repeat=False, profile='safety_first', to_goal=False, scenario_name='encounter'):
     # Imports the CARLA Pyhton API and initializes a CARLA Client
     from . import carla_view
     try:import carla
     except ImportError as exc:raise RuntimeError('CARLA 0.9.16 Python API is required') from exc
 
     # Loads encounter scenario template and planning model
-    template=load('encounter');cfg=model_from_dict(template['model'])
     route,_,_=assets()
+    template=encounter_template(scenario_name, route)
+    cfg=model_from_dict(template['model'])
     default=template['start_state'];q=State(**default)
     cx,cy=body_center(q,cfg)
     ox,oy=template['obstacle_center_cr_xy_m']
@@ -623,7 +660,10 @@ if __name__ == '__main__':
     parser.add_argument('--repeat', action='store_true', help='Replan every ten ticks for 8.5 s')
     parser.add_argument('--profile', choices=('safety_first', 'corridor_first'), default='safety_first')
     parser.add_argument('--to-goal', action='store_true', help='Drive to Town01 station 45 m')
+    parser.add_argument('--scenario', choices=('encounter', 'opposite_side'), default='encounter')
     args = parser.parse_args()
+    if args.scenario != 'encounter' and not args.to_goal:
+        parser.error('--scenario opposite_side requires --to-goal')
     if args.to_goal and not args.repeat:
         parser.error('--to-goal requires --moving --closed-loop --repeat')
     if args.profile == 'corridor_first' and not args.repeat:
@@ -635,4 +675,4 @@ if __name__ == '__main__':
     if (args.shadow or args.closed_loop) and (not args.moving or not args.solver.is_file()):
         parser.error('Planning requires --moving and an existing --solver executable')
     capture(moving=args.moving, shadow_solver=args.solver if args.shadow or args.closed_loop else None,
-            replan=args.replan, closed_loop=args.closed_loop, repeat=args.repeat, profile=args.profile, to_goal=args.to_goal)
+            replan=args.replan, closed_loop=args.closed_loop, repeat=args.repeat, profile=args.profile, to_goal=args.to_goal, scenario_name=args.scenario)
