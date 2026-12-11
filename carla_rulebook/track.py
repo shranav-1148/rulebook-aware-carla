@@ -118,7 +118,8 @@ def follow_segment(carla, world, ego, route, decision, frame, steps):
         if last is not None:
             view._draw(world, carla, [last,pose], (255,145,25),times[-1]+2)
         last = pose
-        if k == steps:
+        finish = scenario.get("goal_station_m")
+        if k == steps or (finish is not None and item["station_m"] >= finish):
             break
         steer = steering(rear_path, x-wheelbase/2*math.cos(yaw), y-wheelbase/2*math.sin(yaw),
                          yaw, v, wheelbase, max_angle)

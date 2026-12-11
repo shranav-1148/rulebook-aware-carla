@@ -20,6 +20,10 @@ def build_graph(doc):
     if reason:
         raise ValueError(f"Infeasible start: {reason}")
     station, offset, heading = initial[:3]
+    required_progress = doc["min_progress_m"]
+    finish = doc.get("goal_station_m")
+    terminal = finish if finish is not None and finish - station <= required_progress else None
+    required_station = terminal if terminal is not None else station + required_progress
     root = motion.Node(0, 0, start, None, None, station, offset, heading, (0, 0, 0), [])
     nodes = [root]
     edges = []
@@ -44,7 +48,7 @@ def build_graph(doc):
                         steer = max(-max_rate, min(max_rate, -math.degrees(parent.state.steer) / cfg.dt_s))
                     key = (parent.node_id, steer)
                     if key not in children:
-                        result, _ = motion.primitive(parent, 0, steer, cfg, route, road, prepared, hard)
+                        result, _ = motion.primitive(parent, 0, steer, cfg, route, road, prepared, hard, terminal)
                         children[key] = None
                         if result:
                             samples, costs, s, d, psi = result
@@ -54,9 +58,9 @@ def build_graph(doc):
                             children[key] = node
                             edges.append((parent.node_id, node.node_id, *costs[:2]))
                     parent = children[key]
-                    if parent is None:
+                    if parent is None or (terminal is not None and parent.station >= terminal):
                         break
-                if parent and parent.station >= station + doc["min_progress_m"]:
+                if parent and parent.station >= required_station:
                     goals.add(parent.node_id)
         if goals:
             break
@@ -80,7 +84,7 @@ def select_graph(built, solver, profile):
     result = subprocess.run([str(solver.resolve()), profile], input=graph,
                             capture_output=True, text=True, check=True)
     ids = list(map(int, result.stdout.split()))
-    if (len(ids) != cfg.horizon_steps + 2 or ids[0] != 0 or ids[-1] != len(nodes)
+    if (not 3 <= len(ids) <= cfg.horizon_steps + 2 or ids[0] != 0 or ids[-1] != len(nodes)
             or ids[-2] not in goals or any(i < 0 or i >= len(nodes) for i in ids[:-1])):
         raise RuntimeError("Solver returned an incomplete path")
     path = [nodes[i] for i in ids[:-1]]

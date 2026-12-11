@@ -224,8 +224,9 @@ def read_frame(carla, world, ego, cone, cfg, template, target, frame):
     yaw = -math.radians(vehicle['yaw'])
     vx, vy, _ = vehicle['velocity']
     speed = vx * math.cos(yaw) - vy * math.sin(yaw)
-    if not (template['min_progress_m'] / (cfg.dt_s * cfg.horizon_steps)
-            <= speed <= cfg.speed_max_mps):
+    min_speed = (0. if 'goal_station_m' in template else
+                 template['min_progress_m'] / (cfg.dt_s * cfg.horizon_steps))
+    if not (min_speed <= speed <= cfg.speed_max_mps):
         raise RuntimeError(f'Measured speed {speed:.3f} m/s outside encounter range')
     angles = [ego.get_wheel_steer_angle(wheel) for wheel in
               (carla.VehicleWheelLocation.FL_Wheel, carla.VehicleWheelLocation.FR_Wheel)]
@@ -319,7 +320,12 @@ def drive_and_replan(carla, world, ego, cone, cfg, template, target, solver, fir
     return folder
 
 
-def drive_repeated(carla, world, ego, cone, cfg, template, target, solver, start, profile):
+# Cumulative body-center route station in the canonical Town01 encounter.
+GOAL_STATION_M = 45.0
+GOAL_TIMEOUT_S = 30.0
+
+
+def drive_repeated(carla, world, ego, cone, cfg, template, target, solver, start, profile, to_goal=False):
     """Execute 17 half-second prefixes, with a fresh observation at each boundary."""
     import csv
     from . import carla_view as view, project
@@ -327,7 +333,7 @@ def drive_repeated(carla, world, ego, cone, cfg, template, target, solver, start
 
     ticks = 10
     route, _, _ = assets()
-    folder = project.next_run('planning_repeat')
+    folder = project.next_run('planning_to_goal' if to_goal else 'planning_repeat')
     folder.mkdir(parents=True)
     print('Repeated planning run |', profile, '|', folder)
     spectator = world.get_spectator()
@@ -336,14 +342,20 @@ def drive_repeated(carla, world, ego, cone, cfg, template, target, solver, start
                    start_frame=start, decisions=0, completed_segments=0, commands=0,
                    max_abs_lateral_error_m=0., min_sampled_clearance_m=None,
                    sampled_intersection=False)
+    finish = GOAL_STATION_M if to_goal else None
+    max_commands = round(GOAL_TIMEOUT_S/DT) if to_goal else 17*ticks
+    if to_goal:
+        summary.update(goal_station_m=finish, final_station_m=None, timeout_s=GOAL_TIMEOUT_S)
+        print(f'Finish station {finish:.2f} m | simulation timeout {GOAL_TIMEOUT_S:.1f} s')
     phase = 'observation'
     first_station = None
+    offset_sum = 0.
     try:
         with (folder/'controls.csv').open('x', newline='', encoding='utf-8') as stream:
             writer = None
-            for index in range(17):
-                number = index + 1
-                frame = start + ticks*index
+            while summary['commands'] < max_commands:
+                number = summary['completed_segments'] + 1
+                frame = start + summary['commands']
                 phase = 'observation'
                 dest = folder/f'decision_{number:02d}'
                 dest.mkdir()
@@ -351,7 +363,11 @@ def drive_repeated(carla, world, ego, cone, cfg, template, target, solver, start
                 raw = dict(frame=snap.frame, expected_frame=frame,
                            ego=measure_snapshot(snap, ego.id), cone=measure_snapshot(snap, cone.id))
                 (dest/'measurement.json').write_text(json.dumps(raw, indent=2), encoding='utf-8')
-                observation = read_frame(carla, world, ego, cone, cfg, template, target, frame)
+                frame_template = dict(template, goal_station_m=finish) if to_goal else template
+                observation = read_frame(carla, world, ego, cone, cfg, frame_template, target, frame)
+                if to_goal:
+                    observation['goal_station_m'] = finish
+                    summary['final_station_m'] = route_projection(route, *observation['measured_body_center_cr_xy_m'])[0]
                 observation['profile'] = profile
                 record = dest/'scenario.json'
                 record.write_text(json.dumps(observation, indent=2), encoding='utf-8')
@@ -365,8 +381,12 @@ def drive_repeated(carla, world, ego, cone, cfg, template, target, solver, start
                 poses = [view.Pose(r['x_m'], r['y_m'], r['yaw_rad']) for r in rows]
                 view._draw(world, carla, poses, (30,210,255), ticks*DT)
                 spectator.set_transform(view._camera(carla, poses[len(poses)//2], ego.get_location().z, True))
-                segment = follow_segment(carla, world, ego, route, decision, frame, ticks)
-                if (len(segment) != ticks+1 or segment[0]['t_s'] != 0 or
+                steps = min(ticks, max_commands-summary['commands'], round(rows[-1]['t_s']/DT))
+                if steps < 1:
+                    raise RuntimeError('Reference has no executable control tick')
+                segment = follow_segment(carla, world, ego, route, decision, frame, steps)
+                reached = to_goal and segment[-1]['station_m'] >= finish
+                if ((len(segment) != steps+1 and not reached) or segment[0]['t_s'] != 0 or
                         any(r['frame'] != frame+k or r['source_frame'] != frame
                             for k,r in enumerate(segment))):
                     raise RuntimeError('Controller log does not match this decision and its ten ticks')
@@ -381,19 +401,30 @@ def drive_repeated(carla, world, ego, cone, cfg, template, target, solver, start
                     first_station = segment[0]['station_m']
                 clearance = min(r['clearance_m'] for r in segment)
                 previous = summary['min_sampled_clearance_m']
-                summary.update(completed_segments=number, commands=ticks*number,
-                               terminal_frame=segment[-1]['frame'], duration_s=number*ticks*DT,
+                summary.update(completed_segments=number, commands=segment[-1]['frame']-start,
+                               terminal_frame=segment[-1]['frame'], duration_s=(segment[-1]['frame']-start)*DT,
                                actual_route_progress_m=segment[-1]['station_m']-first_station,
                                max_abs_lateral_error_m=max(summary['max_abs_lateral_error_m'],
                                    max(abs(r['lateral_error_m']) for r in segment)),
                                min_sampled_clearance_m=clearance if previous is None else min(previous, clearance),
                                sampled_intersection=summary['sampled_intersection'] or
                                    any(r['intersects'] for r in segment))
-                if number == 17:
+                if to_goal:
+                    # Count each measured tick once, including the initial and terminal poses.
+                    samples = segment if number == 1 else segment[1:]
+                    offsets = [abs(route_projection(route, r['x_m'], r['y_m'])[1]) for r in samples]
+                    offset_sum += sum(offsets)
+                    summary.update(final_station_m=segment[-1]['station_m'],
+                                   mean_abs_centerline_offset_m=offset_sum/(summary['commands']+1),
+                                   max_abs_centerline_offset_m=max(summary.get('max_abs_centerline_offset_m', 0.),
+                                                                   max(offsets, default=0.)))
+                if reached or summary['commands'] == max_commands:
                     (folder/'terminal.json').write_text(json.dumps(segment[-1], indent=2), encoding='utf-8')
-        summary['status'] = 'completed'
+                if reached:
+                    break
+        summary['status'] = ('goal_reached' if reached else 'timeout') if to_goal else 'completed'
     except Exception as exc:
-        summary.update(status='failed', failed_decision=summary['completed_segments']+1,
+        summary.update(status=('planning_failed' if to_goal and phase == 'planning' else 'failed'), failed_decision=summary['completed_segments']+1,
                        phase=phase, error=str(exc))
         print('Repeated planning stopped |', phase, '|', folder)
         raise
@@ -406,7 +437,7 @@ def drive_repeated(carla, world, ego, cone, cfg, template, target, solver, start
     return folder
 
 
-def moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver=None, replan=False, closed_loop=False, repeat=False, profile='safety_first'):
+def moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver=None, replan=False, closed_loop=False, repeat=False, profile='safety_first', to_goal=False):
     """Initialize the simulated car at encounter speed and sample one synchronous frame."""
     original = world.get_settings()
     settings = world.get_settings()
@@ -420,7 +451,7 @@ def moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver=Non
                                               direction.z * target))
         frame = world.tick(12.)
         if repeat:
-            return drive_repeated(carla, world, ego, cone, cfg, template, target, shadow_solver, frame, profile)
+            return drive_repeated(carla, world, ego, cone, cfg, template, target, shadow_solver, frame, profile, to_goal)
         observation = read_frame(carla, world, ego, cone, cfg, template, target, frame)
         if shadow_solver is None:
             return observation
@@ -446,7 +477,7 @@ def moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver=Non
         world.apply_settings(original)
 
 
-def capture(moving=False, shadow_solver=None, replan=False, closed_loop=False, repeat=False, profile='safety_first'):
+def capture(moving=False, shadow_solver=None, replan=False, closed_loop=False, repeat=False, profile='safety_first', to_goal=False):
     # Imports the CARLA Pyhton API and initializes a CARLA Client
     from . import carla_view
     try:import carla
@@ -548,7 +579,7 @@ def capture(moving=False, shadow_solver=None, replan=False, closed_loop=False, r
               'geometry_limitations':['Bounding box is not verified collision mesh',
                                       'A stopped initial state does not identify full drivetrain dynamics']}
         if moving:
-            data = moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver, replan, closed_loop, repeat, profile)
+            data = moving_measurement(carla, world, ego, cone, cfg, template, shadow_solver, replan, closed_loop, repeat, profile, to_goal)
         ok=True
     finally:
         # Destroy both temporary actors, even if capture failes
@@ -560,7 +591,10 @@ def capture(moving=False, shadow_solver=None, replan=False, closed_loop=False, r
         if not clean:raise RuntimeError('Capture cleanup failed; no scenario written')
     if not ok:raise RuntimeError('No accepted observation')
     if shadow_solver is not None:
-        print('Closed-loop tracking completed |' if closed_loop else 'Shadow overlay completed |', data)
+        if to_goal:
+            print('Goal run results |', data)
+        else:
+            print('Closed-loop tracking completed |' if closed_loop else 'Shadow overlay completed |', data)
         return data
     for i in range(1,10000):
         name=f'live_encounter_{i:03d}' if moving else f'captured_{i:03d}'
@@ -588,7 +622,10 @@ if __name__ == '__main__':
     parser.add_argument('--replan', action='store_true', help='Plan twice, ten coasting ticks apart')
     parser.add_argument('--repeat', action='store_true', help='Replan every ten ticks for 8.5 s')
     parser.add_argument('--profile', choices=('safety_first', 'corridor_first'), default='safety_first')
+    parser.add_argument('--to-goal', action='store_true', help='Drive to Town01 station 45 m')
     args = parser.parse_args()
+    if args.to_goal and not args.repeat:
+        parser.error('--to-goal requires --moving --closed-loop --repeat')
     if args.profile == 'corridor_first' and not args.repeat:
         parser.error('corridor_first requires --repeat')
     if args.repeat and not args.closed_loop:
@@ -598,4 +635,4 @@ if __name__ == '__main__':
     if (args.shadow or args.closed_loop) and (not args.moving or not args.solver.is_file()):
         parser.error('Planning requires --moving and an existing --solver executable')
     capture(moving=args.moving, shadow_solver=args.solver if args.shadow or args.closed_loop else None,
-            replan=args.replan, closed_loop=args.closed_loop, repeat=args.repeat, profile=args.profile)
+            replan=args.replan, closed_loop=args.closed_loop, repeat=args.repeat, profile=args.profile, to_goal=args.to_goal)

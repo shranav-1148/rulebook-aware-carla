@@ -97,7 +97,7 @@ def evaluate(q,cfg,route,road,prepared,hard):
     return (s,d,yaw_err,max(0.,cfg.clearance_margin_m-clearance),d*d),None
 
 
-def primitive(parent,accel,rate,cfg,route,road,prepared,hard):
+def primitive(parent,accel,rate,cfg,route,road,prepared,hard,finish_station=None):
     # Expands a parent node over one planning timestep
 
     # Checks that steering will not exceed limit
@@ -115,7 +115,9 @@ def primitive(parent,accel,rate,cfg,route,road,prepared,hard):
         if reason:return None,reason
         r9+=dt*(prev[3]+cur[3])/2;r5+=dt*(prev[4]+cur[4])/2
         samples.append((j*dt,curr,cur[0],cur[1],cur[2]));prev=cur
-    r4=cfg.dt_s*(accel*accel+(rate/8.)**2)
+        if finish_station is not None and cur[0] >= finish_station:
+            break
+    r4=samples[-1][0]*(accel*accel+(rate/8.)**2)
     return (samples,(r9,r5,r4),prev[0],prev[1],prev[2]),None
 
 
