@@ -1,8 +1,4 @@
-"""Passive, stable CARLA scenario capture for the canonical planning pipeline.
-
-Creates two owned temporary actors; never drives them or advances CARLA ticks.
-Captures settled geometry in CommonRoad coordinates and saves a scenario JSON.
-"""
+"""Capture Town01 observations and run shadow or closed-loop planning."""
 from __future__ import annotations
 from dataclasses import dataclass,asdict
 from pathlib import Path
@@ -514,6 +510,12 @@ def encounter_template(name, route):
 
 
 def capture(moving=False, shadow_solver=None, replan=False, closed_loop=False, repeat=False, profile='safety_first', to_goal=False, scenario_name='encounter'):
+    if scenario_name == 'curved_encounter':
+        if not (moving and closed_loop and repeat and to_goal and shadow_solver):
+            raise ValueError('Curved driving requires moving, closed-loop, repeat, to-goal and solver')
+        from .curve_drive import run
+        return run(Path(shadow_solver), profile)
+
     # Imports the CARLA Pyhton API and initializes a CARLA Client
     from . import carla_view
     try:import carla
@@ -659,11 +661,11 @@ if __name__ == '__main__':
     parser.add_argument('--replan', action='store_true', help='Plan twice, ten coasting ticks apart')
     parser.add_argument('--repeat', action='store_true', help='Replan every ten ticks for 8.5 s')
     parser.add_argument('--profile', choices=('safety_first', 'corridor_first'), default='safety_first')
-    parser.add_argument('--to-goal', action='store_true', help='Drive to Town01 station 45 m')
-    parser.add_argument('--scenario', choices=('encounter', 'opposite_side'), default='encounter')
+    parser.add_argument('--to-goal', action='store_true', help='Drive to the scenario finish station')
+    parser.add_argument('--scenario', choices=('encounter', 'opposite_side', 'curved_encounter'), default='encounter')
     args = parser.parse_args()
     if args.scenario != 'encounter' and not args.to_goal:
-        parser.error('--scenario opposite_side requires --to-goal')
+        parser.error(f'--scenario {args.scenario} requires --to-goal')
     if args.to_goal and not args.repeat:
         parser.error('--to-goal requires --moving --closed-loop --repeat')
     if args.profile == 'corridor_first' and not args.repeat:
