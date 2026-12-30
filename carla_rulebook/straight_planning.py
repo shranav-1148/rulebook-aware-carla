@@ -521,15 +521,330 @@ def graph_run(name, path, doc, ev, finish, progress):
     print(f"{len(report['stations'])} graphs | baseline and edge sums verified | {root}")
 
 
+# The upstream optimal-subgraph filter admits a 1e-9 absolute cost difference.
+SOLVER_EPS = 1e-9
+PROFILES = ("safety_first", "corridor_first")
+
+
+def close_value(actual, expected, label):
+    require(math.isfinite(actual) and math.isfinite(expected) and abs(actual-expected) <= 1e-9,
+            f"{label} mismatch: {actual} versus {expected}")
+
+
+def csv_records(path):
+    import csv
+    with path.open(encoding="utf-8-sig",newline="") as stream:
+        yield from csv.DictReader(stream)
+
+
+def read_station(folder, stats, ev, progress, finish):
+    """Audit the archive independently of the solver and the stored path totals."""
+    import hashlib
+    raw = (folder/"graph.txt").read_bytes()
+    require(hashlib.sha256(raw).hexdigest()==stats["graph_sha256"], f"Graph digest mismatch in {folder}")
+    lines = raw.splitlines()
+    n,m = map(int,lines[0].split())
+    require(n==stats["vertices"] and m==stats["edges"]==len(lines)-1,"Graph size mismatch")
+    sink = n-1
+    incoming, ends = {}, set()
+    for line in lines[1:]:
+        a,b,x,y = line.split()
+        a,b,x,y = int(a),int(b),float(x),float(y)
+        require(0<=a<b<=sink and min(x,y)>=0 and math.isfinite(x+y),"Invalid graph edge")
+        if b==sink:
+            require(a>0 and x==y==0 and a not in ends,"Invalid goal edge")
+            ends.add(a)
+        else:
+            require(b not in incoming,"Expected one parent per state")
+            incoming[b] = (a,x,y)
+    require(len(incoming)==n-2 and len(ends)==stats["feasible"],"Incomplete graph")
+    del lines
+    vertices = []
+    for i,r in enumerate(csv_records(folder/"vertices.csv")):
+        require(i==int(r["vertex"]) and i<=sink,"Vertex numbering mismatch")
+        if i==sink:
+            require(not r["parent"] and not r["time_s"],"Expected a virtual goal")
+            vertices.append(None)
+            continue
+        t,x,y,yaw,v,steer = (float(r[k]) for k in
+                              ("time_s","x_m","y_m","yaw_rad","speed_mps","steer_rad"))
+        require(all(math.isfinite(f) for f in (t,x,y,yaw,v,steer)),"Non-finite pose")
+        half = ev.cfg.wheelbase_m/2
+        q = planning.State(x-half*math.cos(yaw), y-half*math.sin(yaw), yaw,v,steer)
+        # Recompute obstacle distances and offsets from each unique saved pose only once.
+        sample,reason = ev.sample(t,q)
+        require(not reason,f"Invalid saved state {i}: {reason}")
+        for key,value in sample.items():
+            close_value(value,float(r[key]),f"vertex {i} {key}")
+        sample.update(vertex=i,rate_deg_s=float(r["rate_deg_s"]))
+        if i==0:
+            require(t==0 and not r["parent"],"Invalid source")
+            close_value(sample["station_m"],stats["station_m"],"Initial station")
+            sample.update(parent=None,edge_safety=0.,edge_corridor=0.)
+        else:
+            parent,safety,corridor = incoming[i]
+            require(parent==int(r["parent"]),"Graph and vertex parents differ")
+            prev = vertices[parent]
+            dt = t-prev["time_s"]
+            require(0<dt<=ev.cfg.integration_dt_s+1e-8 and
+                    prev["station_m"] < sample["station_m"] <= finish+1e-6,"Invalid motion interval")
+            for cost,field,value in (("safety","total_deficit_m",safety),
+                                     ("corridor","squared_offset_m2",corridor)):
+                close_value(value,.5*dt*(prev[field]+sample[field]),f"edge {i} {cost}")
+                close_value(value,float(r["edge_"+cost]),f"stored edge {i} {cost}")
+            sample.update(parent=parent,edge_safety=safety,edge_corridor=corridor)
+        vertices.append(sample)
+    require(len(vertices)==n,"Missing vertices")
+    checked = {}
+    used = set()
+    for r in csv_records(folder/"candidates.csv"):
+        if r["status"]!="feasible":
+            continue
+        leaf = int(r["graph_vertex"])
+        require(leaf in ends and leaf not in checked,"Candidate endpoint mismatch")
+        seq = []
+        i = leaf
+        while i is not None:
+            seq.append(vertices[i])
+            used.add(i)
+            i = vertices[i]["parent"]
+        seq.reverse()
+        require(len(seq)==int(r["valid_steps"])+1 and
+                seq[-1]["station_m"]>=min(finish,stats["station_m"]+progress)-1e-7,
+                "Invalid path length or progress")
+        # Integrate each rule from the measured geometry, independently of graph weights.
+        def integrate(field):
+            return math.fsum((a[field]+b[field])*(b["time_s"]-a["time_s"])*.5
+                             for a,b in zip(seq,seq[1:]))
+        costs = {}
+        for obj in ev.obstacles:
+            k = obj.name
+            costs[k+"_cost"] = integrate(k+"_deficit_m")
+            costs[k+"_min_gap_m"] = min(p[k+"_gap_m"] for p in seq)
+        costs["safety_cost"] = math.fsum(costs[o.name+"_cost"] for o in ev.obstacles)
+        costs["corridor_cost"] = integrate("squared_offset_m2")
+        for key,value in costs.items():
+            close_value(value,float(r[key]),f"candidate {r['candidate']} {key}")
+        for rule in ("safety","corridor"):
+            close_value(costs[rule+"_cost"],math.fsum(p["edge_"+rule] for p in seq),"Path sum")
+        checked[leaf] = (dict(candidate=int(r["candidate"]),graph_vertex=leaf,**costs),seq)
+    require(set(checked)==ends and len(used)==sink and
+            len({r["candidate"] for r,_ in checked.values()})==len(ends),"Candidate coverage mismatch")
+    return raw,sink,checked
+
+
+def verify_winner(checked, sink, ids, profile):
+    require(len(ids)>=3 and ids[-1]==sink and ids[-2] in checked,"Unknown solver endpoint")
+    item,path = checked[ids[-2]]
+    require(ids[:-1]==[p["vertex"] for p in path],"Solver path differs from graph ancestry")
+    primary,secondary = ("safety_cost","corridor_cost") if profile=="safety_first" else ("corridor_cost","safety_cost")
+    rows = [r for r,_ in checked.values()]
+    best = min(r[primary] for r in rows)
+    tied = [r for r in rows if r[primary]<=best+SOLVER_EPS]
+    second = min(r[secondary] for r in tied)
+    require(item[primary]<=best+SOLVER_EPS and item[secondary]<=second+SOLVER_EPS,
+            f"{profile} failed independent optimality check for candidate {item['candidate']}")
+    return dict(item,primary_minimum=best,primary_ties=len(tied),secondary_minimum=second,
+                verified=True),path
+
+
+def compare_station(src,dst,stats,ev,progress,finish,solver):
+    import subprocess
+    from time import perf_counter
+    raw,sink,checked = read_station(src,stats,ev,progress,finish)
+    dst.mkdir()
+    winners = {}
+    summary = dict(station_m=stats["station_m"],feasible=len(checked),graph_sha256=stats["graph_sha256"])
+    for profile in PROFILES:
+        start = perf_counter()
+        run = subprocess.run([str(solver),profile],input=raw,capture_output=True,timeout=120)
+        elapsed = (perf_counter()-start)*1000
+        require(run.returncode==0, f"{profile} solver exited {run.returncode}: {run.stderr.decode(errors='replace')}")
+        ids = list(map(int,run.stdout.split()))
+        item,path = verify_winner(checked,sink,ids,profile)
+        item["solver_call_ms"] = elapsed
+        winners[profile] = item,path
+        summary.update({profile+"_"+key:value for key,value in item.items()})
+        project.save_csv(dst/(profile+".csv"),path)
+        (dst/(profile+"_path.txt")).write_bytes(run.stdout)
+    a,b = [winners[p][1] for p in PROFILES]
+    prefix = [(u,v) for u,v in zip(a,b) if max(u["time_s"],v["time_s"])<=.5+1e-8]
+    require(prefix and all(abs(u["time_s"]-v["time_s"])<1e-8 for u,v in prefix)
+            and prefix[-1][0]["time_s"]>=.5-1e-8,"Incomplete half-second control interval")
+    gap = max(math.hypot(u["x_m"]-v["x_m"],u["y_m"]-v["y_m"]) for u,v in prefix)
+    summary.update(different_path=a[-1]["vertex"]!=b[-1]["vertex"],
+                   first_half_second_max_separation_m=gap,different_prefix=gap>1e-6)
+    plot_winners(dst,ev,finish,stats,checked,winners)
+    return summary
+
+
+def solve_graphs(name,source,solver):
+    import time
+    source = source.resolve()
+    solver = solver.resolve()
+    require(solver.is_file(),f"Missing solver: {solver}")
+    doc = json.loads((source/"summary.json").read_text(encoding="utf-8-sig"))
+    require(doc["status"]=="completed" and doc["scenario"]==name and
+            [r["station_m"] for r in doc["stations"]]==list(range(0,45,5)),
+            "Expected a completed nine-station staggered graph run")
+    preview = source/"preview.json"
+    require(project.sha256(preview)==doc["preview_sha256"],"Archived preview digest mismatch")
+    _,measured,route,road,finish,obstacles = load_preview(name,preview)
+    require(measured["first_frame"]==doc["common_frame"] and finish==doc["finish_station_m"],
+            "Frame or finish differs from graph run")
+    ev = Evaluator(route,road,planning.model_from_dict(doc["model"]),obstacles)
+    root = project.next_run("straight_planning_"+name)
+    root.mkdir(parents=True)
+    print(f"Saved graph search | {source} | shared frame {doc['common_frame']}",flush=True)
+    print("Comparison output |",root,flush=True)
+    report = dict(status="running",scenario=name,graph_run=str(source),common_frame=doc["common_frame"],
+                  solver_sha256=project.sha256(solver),preview_sha256=doc["preview_sha256"],
+                  cost_tolerance=SOLVER_EPS,timing="Solver process, graph input, search and path output",
+                  stations=[])
+    rows = report["stations"]
+    def save():
+        (root/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False),encoding="utf-8")
+        if rows:
+            project.save_csv(root/"station_comparison.csv",rows)
+    try:
+        for stats in doc["stations"]:
+            s = stats["station_m"]
+            folder = f"station_{s:02d}"
+            require(project.sha256(solver)==report["solver_sha256"],"Solver executable changed during replay")
+            t = time.perf_counter()
+            row = compare_station(source/folder,root/folder,stats,ev,doc["min_progress_m"],finish,solver)
+            row["station_total_s"] = time.perf_counter()-t
+            rows.append(row)
+            save()
+            print(f"{s:2d} m | {row['feasible']} feasible | safety {row['safety_first_candidate']} | "
+                  f"corridor {row['corridor_first_candidate']} | first 0.5 s gap "
+                  f"{100*row['first_half_second_max_separation_m']:.3f} cm | solver calls "
+                  f"{row['safety_first_solver_call_ms']:.1f}, {row['corridor_first_solver_call_ms']:.1f} ms",
+                  flush=True)
+        report.update(status="completed",verified_decisions=2*len(rows),
+                      different_paths=sum(r["different_path"] for r in rows),
+                      different_prefixes=sum(r["different_prefix"] for r in rows))
+    except Exception as exc:
+        report.update(status="failed", failed_station_m=s, error=str(exc))
+        print("Comparison stopped |",root,flush=True)
+        raise
+    finally:
+        save()
+    print(f"{report['verified_decisions']} verified decisions | {report['different_paths']}/{len(rows)} "
+          f"different paths | {report['different_prefixes']}/{len(rows)} different first half-seconds (>1 micrometre)")
+    print("Saved graph comparison completed |",root)
+
+
+def plot_winners(dst, ev, finish, stats, checked, winners):
+    from matplotlib.figure import Figure
+    from matplotlib.lines import Line2D
+    from matplotlib.collections import LineCollection
+    from matplotlib.patches import Patch
+    from shapely.geometry import box
+
+    station = stats["station_m"]
+    fig = Figure(figsize=(13,10),layout="constrained")
+    grid = fig.add_gridspec(4,2,height_ratios=[1.28,1,1,1])
+    road,offset,steer = (fig.add_subplot(grid[i,:]) for i in range(3))
+    gaps = [fig.add_subplot(grid[3,i]) for i in range(2)]
+    navy = "#203449"
+    colors = ("#00795f","#c94b06")
+    labels = ("Safety first","Corridor first")
+    fig.suptitle(f"Staggered cones   /   start {station} m   /   {len(checked)} feasible paths",
+                 fontsize=16,weight="bold",color=navy)
+    def sd(shape):
+        x0,y0,yaw = geometry.pose_at(ev.route,0)
+        points = []
+        for x,y in shape.exterior.coords:
+            s,d,_ = geometry.route_projection(ev.route,x,y)
+            if s<=1e-8:
+                s = min(0.,(x-x0)*math.cos(yaw)+(y-y0)*math.sin(yaw))
+            points.append((s,d))
+        return zip(*points)
+    x0,y0,_ = geometry.pose_at(ev.route,0)
+    x1,y1,_ = geometry.pose_at(ev.route,finish)
+    bounds = box(min(x0,x1)-3,min(y0,y1)-3,max(x0,x1)+3,max(y0,y1)+3)
+    visible = ev.road.intersection(bounds)
+    for poly in getattr(visible,"geoms",[visible]):
+        if poly.geom_type=="Polygon":
+            road.plot(*sd(poly),color=navy,lw=1.4)
+    for ax in [road,offset,steer,*gaps]:
+        ax.grid(alpha=.17)
+        ax.set_axisbelow(True)
+        ax.spines["right"].set_visible(False)
+        ax.spines["top"].set_visible(False)
+    for ax in (road,offset):
+        ax.axhline(0.,color="#677380",ls=":",lw=1)
+    road.set(xlim=(-2.8,finish+1),ylim=(-4.6,4.6),ylabel="Lane offset (m)")
+    offset.set(xlim=(station,finish),ylim=(-1,1),ylabel="Centerline offset (m)",xlabel="Route station (m)")
+    steer.set(xlabel="Prediction time (s)",ylabel="Steering angle (°)")
+    steer.axvspan(0,.5,color="#e2e7ed",alpha=.7)
+    start = winners[PROFILES[0]][1][0]
+    body = geometry.vehicle_rectangle(start["x_m"],start["y_m"],start["yaw_rad"],
+                                      ev.cfg.length_m,ev.cfg.width_m)
+    road.fill(*sd(body),color="#e7a43c",alpha=.45)
+    legend = []
+    for ax,obj in zip(gaps,ev.obstacles):
+        s,d,_ = geometry.route_projection(ev.route,obj.shape.centroid.x,obj.shape.centroid.y)
+        for shape,c,alpha in ((obj.hard.buffer(obj.preferred),"#9761bc",.18),
+                              (obj.hard,"#c22241",.9),(obj.shape,navy,1)):
+            road.fill(*sd(shape),color=c,alpha=alpha)
+        label = obj.name.replace("_"," ").capitalize()
+        road.text(s,3.5 if d>0 else -3.5,label,ha="center",va="center",weight="bold")
+        if s>=station:
+            offset.axvline(s,ls=":",color="#9666ac")
+        ax.set(title=label+"  /  gap to hard buffer",xlabel="Route station (m)",ylabel="Gap (m)")
+        ax.axhline(obj.preferred,color="#8753ae",ls=":",lw=1.7)
+        ax.axhline(0,color="#c22241",ls=":",lw=1.4)
+        end = max(path[-1]["station_m"] for item,path in winners.values())
+        left,right = max(station,s-6),min(end,s+6)
+        if right-left < 1:
+            left,right = station,end
+        ax.set_xlim(left,right)
+        # Include the nearest sample beyond the window so neither line is cropped.
+        padding = ev.cfg.speed_max_mps*ev.cfg.integration_dt_s
+        peak = max(r[obj.name+"_buffered_gap_m"] for _,path in winners.values() for r in path
+                   if left-padding <= r["station_m"] <= right+padding)
+        ax.set_ylim(-.08,max(2.2,peak*1.07))
+    for ax,x,y,factor in [(road,"station_m","offset_m",1),(offset,"station_m","offset_m",1),
+                          (steer,"time_s","steer_rad",180/math.pi)]:
+        lines = [[(r[x],r[y]*factor) for r in path] for _,path in checked.values()]
+        ax.add_collection(LineCollection(lines,colors="#85aaca",linewidths=.7,alpha=.18))
+        ax.autoscale_view()
+    for i,profile in enumerate(PROFILES):
+        item,path = winners[profile]
+        style = dict(color=colors[i],ls="--" if i else "-",lw=2.25,zorder=6+i)
+        stations = [r["station_m"] for r in path]
+        for ax in (road,offset):
+            ax.plot(stations,[r["offset_m"] for r in path],**style)
+        steer.plot([r["time_s"] for r in path],[math.degrees(r["steer_rad"]) for r in path],**style)
+        for ax,obj in zip(gaps,ev.obstacles):
+            ax.plot(stations,[r[obj.name+"_buffered_gap_m"] for r in path],**style)
+        legend.append(Line2D([],[],label=f"{labels[i]}   /   {item['candidate']}",**style))
+    legend.extend([Line2D([],[],color="#85aaca",label="Feasible"),Patch(color="#e7a43c",label="Start"),
+                   Patch(color="#c22241",label="Hard buffer"),Patch(color="#9761bc",alpha=.35,label="Preferred")])
+    road.legend(handles=legend,ncol=6,loc="lower center",bbox_to_anchor=(.5,1),frameon=False)
+    fig.savefig(dst/"trajectories.png",dpi=145)
+    fig.clear()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", choices=["staggered_obstacles"], default="staggered_obstacles")
     parser.add_argument("--preview", type=Path, help="Measured preview folder or summary.json")
+    parser.add_argument("--solver", type=Path, help="Planning executable for saved graph comparison")
     mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--solve-graphs", type=Path, metavar="RUN", help="Solve both priorities on a saved graph run")
     mode.add_argument("--build-graph", action="store_true", help="Generate feasible graphs and plots without search")
     mode.add_argument("--evaluate-only", action="store_true",
                         help="Evaluate straight baseline predictions without a solver")
     args = parser.parse_args()
+    if args.solve_graphs:
+        if args.preview:
+            parser.error("Saved graphs already contain their measured preview")
+        return solve_graphs(args.scenario,args.solve_graphs,args.solver or Path("planner.exe"))
+    if args.solver:
+        parser.error("Use --solver with --solve-graphs RUN")
     path, doc, route, road, finish, obstacles = load_preview(args.scenario, args.preview)
     template = project.load("encounter")
     cfg = planning.model_from_dict(dict(template["model"], speed_initial_mps=4.))
