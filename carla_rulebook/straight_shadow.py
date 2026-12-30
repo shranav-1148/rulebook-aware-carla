@@ -450,8 +450,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario",choices=[NAME],default=NAME)
     parser.add_argument("--solver",type=Path,default=Path("planner.exe"))
-    parser.add_argument("--closed-loop",action="store_true",help="Drive to the finish using the verified safety-first plan")
+    parser.add_argument("--closed-loop",action="store_true",help="Drive to the finish using the selected priority")
+    parser.add_argument("--profile", choices=sp.PROFILES,
+                        help="Closed-loop priority (default: safety_first). Shadow runs compare both.")
     args = parser.parse_args()
+    if args.profile is not None and not args.closed_loop:
+        parser.error("--profile requires --closed-loop. Omit --profile to compare both in shadow mode.")
     solver = args.solver.resolve()
     require(solver.is_file(),f"Missing solver: {solver}")
     import carla
@@ -470,8 +474,8 @@ def main():
                   planner_controls_vehicle=args.closed_loop,**hashes)
     if args.closed_loop:
         report.pop("frames")
-        report.update(profile="safety_first",phase="launch")
-        print(f"Closed-loop safety_first | {NAME} | {root}",flush=True)
+        report.update(profile=args.profile or "safety_first",phase="launch")
+        print(f"Closed-loop {report['profile']} | {NAME} | {root}",flush=True)
     else:
         print(f"Moving shadow comparison | {root}",flush=True)
     try:
