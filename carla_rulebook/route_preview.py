@@ -1,5 +1,6 @@
 """Build a route from connected lanelet boundaries and preview it in CARLA."""
 import argparse
+from contextlib import ExitStack, contextmanager
 from bisect import bisect_right
 from dataclasses import dataclass
 import json
@@ -73,10 +74,65 @@ def read_chain(path, ids):
     return chain, joins
 
 
+def straight_route(name, config):
+    """Keep the original straight planner's station coordinates and full road polygon."""
+    original, (road, _), hashes = project.assets()
+    finish = config["goal_station_m"]
+    ids = config["lanelet_ids"]
+    if ids != [38, 40] or config["map"] != "Town01" or not 0 < finish <= original[-1][0]:
+        raise ValueError("Expected the Town01 straight approach and a valid finish")
+    chain, joins = read_chain(project.DATA / "road.xml", ids)
+    # Project the actual XML cross-sections onto the same reference used by capture.
+    sections = chain[0] + chain[1][1:]
+    stations = [geometry.route_projection(original, *midpoint(*pair))[0] for pair in sections]
+    if (stations[0] > 1e-5 or finish > stations[-1]
+            or any(a >= b for a, b in zip(stations, stations[1:]))):
+        raise ValueError("Lane boundaries do not span the straight route in order")
+    route = [row for row in original if row[0] < finish]
+    route.append((finish, *geometry.pose_at(original, finish)[:2]))
+    samples = []
+    widths = []
+    outside = 0.
+    model = project.load("encounter")["model"]
+    for step in range(math.ceil(finish*10)+1):
+        s = min(step/10, finish)
+        x, y, yaw = geometry.pose_at(route, s)
+        body = geometry.vehicle_rectangle(x, y, yaw, model["length_m"], model["width_m"])
+        outside = max(outside, body.difference(road).area)
+        if step % 5 and s < finish:
+            continue
+        i = max(0, min(bisect_right(stations, s)-1, len(stations)-2))
+        u = (s-stations[i])/(stations[i+1]-stations[i])
+        l, r = [tuple(a+u*(b-a) for a,b in zip(p,q))
+                for p,q in zip(sections[i], sections[i+1])]
+        widths.append(math.dist(l, r))
+        samples.append(dict(station_m=s, x_m=x, y_m=y, yaw_rad=yaw,
+                            left_x_m=l[0], left_y_m=l[1], right_x_m=r[0], right_y_m=r[1]))
+    if outside > model["road_area_tolerance_m2"]:
+        raise ValueError("Centered vehicle leaves the modeled road")
+    report = dict(encounter=name, map=config["map"], lanelet_ids=ids, joins=joins,
+                  start_station_m=0., finish_station_m=finish, min_width_m=min(widths),
+                  max_centered_footprint_outside_m2=outside, status="offline_targets_only", **hashes)
+    data = RouteGeometry(route, road, samples, report)
+    specs = config["obstacles"]
+    if len(specs) < 2 or len({o["name"] for o in specs}) != len(specs):
+        raise ValueError("Expected at least two uniquely named cones")
+    for i, spec in enumerate(specs):
+        if (not spec["name"] or spec["blueprint"] != "static.prop.constructioncone"
+                or not math.isfinite(spec["offset_m"])
+                or (i and (spec["station_m"] <= specs[i-1]["station_m"]
+                            or spec["offset_m"] * specs[i-1]["offset_m"] >= 0))):
+            raise ValueError("Cones must alternate sides in increasing station order")
+    report["obstacles"] = [obstacle_target(data, spec) for spec in specs]
+    return data
+
+
 def build_route(name="curved_encounter"):
     if not name.isidentifier():
         raise ValueError("Use an encounter name without a file extension")
     config = json.loads((project.HERE / "encounters" / (name+".json")).read_text(encoding="utf-8"))
+    if name == "staggered_obstacles":
+        return straight_route(name, config)
     ids = config["lanelet_ids"]
     if len(ids) < 3 or len(set(ids)) != len(ids):
         raise ValueError("Expected distinct approach, turn and exit lanelets")
@@ -162,7 +218,7 @@ def obstacle_target(data, spec):
     x, y = geometry.world_xy(data.route, s, offset)
     station, lateral, yaw = geometry.route_projection(data.route, x, y)
     if math.hypot(station-s, lateral-offset) > .01:
-        raise ValueError("Ambiguous projection of the cone onto the curved route")
+        raise ValueError("Ambiguous projection of the cone onto the route")
     point = Point(x, y)
     if data.road.covers(point):
         raise ValueError("Expected the cone center outside the selected corridor")
@@ -236,10 +292,8 @@ def observe_cone(world, cone, local, comparison=None):
     return snapshot.frame, shape, base
 
 
-def preview_cone(carla, world, data, seconds):
-    from . import carla_view
-    carla_view._preflight(world)
-    info = data.report["obstacle"]
+@contextmanager
+def placed_cone(carla, world, data, info):
     x, y = info["requested_cr_xy_m"]
     yaw = -info["road_yaw_cr_rad"]
     wp = world.get_map().get_waypoint(carla.Location(x, -y, 1.), project_to_road=True,
@@ -301,12 +355,28 @@ def preview_cone(carla, world, data, seconds):
         if abs(base-z) > .10 or hard.intersects(data.road) or not preferred.intersects(data.road):
             raise RuntimeError("Check cone height or clearance regions against the selected road")
         print(f"Cone | station {s:.3f} m | offset {d:+.3f} m | other lanelets {hits}", flush=True)
-        for region, rgb in [(preferred,(185,45,255)), (hard,(255,25,25)), (shape,(255,130,0))]:
-            ring = [carla.Location(px,-py,base+.25) for px,py in region.exterior.coords]
-            for a,b in zip(ring,ring[1:]):
-                world.debug.draw_line(a,b,thickness=.055,color=carla.Color(*rgb),life_time=seconds+.5)
-        world.debug.draw_string(carla.Location(center.x,-center.y,base+1.),"CONE",
-                                draw_shadow=True,color=carla.Color(255,135,0),life_time=seconds+.5)
+        yield cone, local, shape, base, hard, preferred
+    finally:
+        if not cone.destroy():
+            raise RuntimeError("CARLA did not confirm cone removal")
+
+
+def draw_cone(carla, world, shape, base, hard, preferred, seconds, label):
+    center = shape.centroid
+    for region, rgb in [(preferred,(185,45,255)), (hard,(255,25,25)), (shape,(255,130,0))]:
+        ring = [carla.Location(px,-py,base+.25) for px,py in region.exterior.coords]
+        for a,b in zip(ring,ring[1:]):
+            world.debug.draw_line(a,b,thickness=.055,color=carla.Color(*rgb),life_time=seconds+.5)
+    world.debug.draw_string(carla.Location(center.x,-center.y,base+1.),label,
+                            draw_shadow=True,color=carla.Color(255,135,0),life_time=seconds+.5)
+
+
+def preview_cone(carla, world, data, seconds):
+    from . import carla_view
+    carla_view._preflight(world)
+    info = data.report["obstacle"]
+    with placed_cone(carla, world, data, info) as (cone, local, shape, base, hard, preferred):
+        draw_cone(carla, world, shape, base, hard, preferred, seconds, "CONE")
         end = time.monotonic()+seconds
         drift = 0.
         count = 1
@@ -320,9 +390,63 @@ def preview_cone(carla, world, data, seconds):
         if count < 3:
             raise RuntimeError("Too few cone measurements")
         info["status"] = "stationary"
-    finally:
-        if not cone.destroy():
-            raise RuntimeError("CARLA did not confirm cone removal")
+
+
+def preview_staggered(carla, world, data, seconds, draw_route):
+    """Hold all actors together, then measure all footprints on each common snapshot."""
+    from . import carla_view
+    carla_view._preflight(world)
+    report = data.report
+    report["status"] = "placing"
+    with ExitStack() as stack:
+        placed = []
+        for info in report["obstacles"]:
+            cone, local, shape, base, hard, preferred = stack.enter_context(
+                placed_cone(carla, world, data, info))
+            if not info["rotated_comparison"]["agrees"]:
+                raise RuntimeError(f"{info['name']} rotated footprint disagrees with CARLA")
+            if any(hard.intersects(other[5]) for other in placed):
+                raise RuntimeError("Cone hard exclusion regions overlap")
+            placed.append((info, cone, local, shape, base, hard, preferred))
+        if len({row[1].id for row in placed}) != len(placed):
+            raise RuntimeError("Expected distinct cone actors")
+        draw_route()
+        for info, cone, local, shape, base, hard, preferred in placed:
+            draw_cone(carla, world, shape, base, hard, preferred, seconds, info["name"].upper())
+            info.update(placement_frame=info["first_frame"], max_footprint_or_height_drift_m=0.)
+            print(f"{info['name']} | actor {cone.id} | hard gap {info['hard_region_to_corridor_m']:.3f} m"
+                  f" | preferred overlap {info['preferred_overlap_m2']:.3f} m2", flush=True)
+        report["status"] = "measuring"
+        count = 0
+        start = time.monotonic()
+        while time.monotonic()-start < seconds:
+            snapshot = world.wait_for_tick(5.)
+            if snapshot is None or (count and snapshot.frame <= report["last_frame"]):
+                raise RuntimeError("Expected an advancing CARLA snapshot")
+            for info, cone, local, shape, base, _, _ in placed:
+                actor = snapshot.find(cone.id)
+                if actor is None:
+                    raise RuntimeError(f"{info['name']} missing at frame {snapshot.frame}")
+                current, height = cone_footprint(local, actor.get_transform())
+                drift = max(info["max_footprint_or_height_drift_m"],
+                            shape.hausdorff_distance(current), abs(height-base))
+                info.update(last_frame=snapshot.frame, observations=count+1,
+                            max_footprint_or_height_drift_m=drift)
+                if not count:
+                    info.update(first_frame=snapshot.frame,
+                                common_frame_polygon_cr_xy_m=list(current.exterior.coords))
+                if not math.isfinite(drift) or drift > .02:
+                    raise RuntimeError(f"{info['name']} failed the 2 cm drift check")
+            if not count:
+                report["first_frame"] = snapshot.frame
+            count += 1
+            report.update(last_frame=snapshot.frame, common_observations=count)
+        if count < 3:
+            raise RuntimeError("Too few simultaneous cone measurements")
+        for info in report["obstacles"]:
+            info["status"] = "stationary"
+    report["status"] = "preview_completed"
+    print(f"{len(placed)} stationary cones | {count} shared snapshots | preview completed")
 
 
 def display(data, seconds):
@@ -359,21 +483,28 @@ def display(data, seconds):
     height = max(max(xs)-min(xs), 1.9*(max(ys)-min(ys))) * .78
     camera = carla.Location((min(xs)+max(xs))/2, (min(ys)+max(ys))/2,
                             max(row[1].z for row in points)+height)
-    try:
-        spectator.set_transform(carla.Transform(camera, carla.Rotation(pitch=-90, yaw=90)))
+    def draw_route():
         colors = [carla.Color(255,180,30), carla.Color(0,230,255), carla.Color(255,180,30)]
+        lifetime = seconds + 1.
         for a,b in zip(points, points[1:]):
             for p,q,color in zip(a,b,colors):
-                world.debug.draw_line(p,q,thickness=.09,color=color,life_time=seconds+1.)
+                world.debug.draw_line(p,q,thickness=.09,color=color,life_time=lifetime)
         for row,label,color in [(points[0],"START",carla.Color(40,255,75)),
                                 (points[-1],"FINISH",carla.Color(255,65,100))]:
-            world.debug.draw_line(row[0],row[2],thickness=.23,color=color,life_time=seconds+1.)
-            world.debug.draw_string(row[1],label,draw_shadow=True,color=color,life_time=seconds+1.)
-        print(f"Route visible for {seconds} seconds. Inspect the bend and both lane boundaries.")
-        if "obstacle" in data.report:
-            preview_cone(carla, world, data, seconds)
+            world.debug.draw_line(row[0],row[2],thickness=.23,color=color,life_time=lifetime)
+            world.debug.draw_string(row[1],label,draw_shadow=True,color=color,life_time=lifetime)
+        print(f"Route visible for {seconds} seconds. Inspect the route and lane boundaries.")
+
+    try:
+        spectator.set_transform(carla.Transform(camera, carla.Rotation(pitch=-90, yaw=90)))
+        if "obstacles" in data.report:
+            preview_staggered(carla, world, data, seconds, draw_route)
         else:
-            time.sleep(seconds)
+            draw_route()
+            if "obstacle" in data.report:
+                preview_cone(carla, world, data, seconds)
+            else:
+                time.sleep(seconds)
     finally:
         spectator.set_transform(previous)
 
