@@ -510,11 +510,11 @@ def encounter_template(name, route):
 
 
 def capture(moving=False, shadow_solver=None, replan=False, closed_loop=False, repeat=False, profile='safety_first', to_goal=False, scenario_name='encounter'):
-    if scenario_name == 'curved_encounter':
+    if scenario_name in ('curved_encounter', 'curved_obstacle'):
         if not (moving and closed_loop and repeat and to_goal and shadow_solver):
             raise ValueError('Curved driving requires moving, closed-loop, repeat, to-goal and solver')
         from .curve_drive import run
-        return run(Path(shadow_solver), profile)
+        return run(Path(shadow_solver), profile, scenario_name)
 
     # Imports the CARLA Pyhton API and initializes a CARLA Client
     from . import carla_view
@@ -662,7 +662,7 @@ if __name__ == '__main__':
     parser.add_argument('--repeat', action='store_true', help='Replan every ten ticks for 8.5 s')
     parser.add_argument('--profile', choices=('safety_first', 'corridor_first'), default='safety_first')
     parser.add_argument('--to-goal', action='store_true', help='Drive to the scenario finish station')
-    parser.add_argument('--scenario', choices=('encounter', 'opposite_side', 'curved_encounter'), default='encounter')
+    parser.add_argument('--scenario', choices=('encounter', 'opposite_side', 'curved_encounter', 'curved_obstacle'), default='encounter')
     args = parser.parse_args()
     if args.scenario != 'encounter' and not args.to_goal:
         parser.error(f'--scenario {args.scenario} requires --to-goal')

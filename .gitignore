@@ -23,12 +23,18 @@ Thumbs.db
 
 # External research repositories
 external/
+runs/
 
 # Generated experimental output
 integration/output/
 output/
 *.log
 
+
 # Local temporary files
 *.tmp
 *.bak
+*.obj
+*.exe
+*.zip
+

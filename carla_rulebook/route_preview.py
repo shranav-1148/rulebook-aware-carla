@@ -7,7 +7,7 @@ import math
 import time
 import xml.etree.ElementTree as ET
 
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Polygon, Point, MultiPoint
 
 from . import geometry, project
 
@@ -136,7 +136,193 @@ def build_route(name="curved_encounter"):
                       samples[-1]["yaw_rad"]-samples[0]["yaw_rad"]),
                   min_width_m=min(math.dist(l,r) for l,r in bounds),
                   max_centered_footprint_outside_m2=outside, map_sha256=project.MAP_HASH)
-    return RouteGeometry(route, road, samples, report)
+    data = RouteGeometry(route, road, samples, report)
+    if "obstacle" in config:
+        report["obstacle"] = obstacle_target(data, config["obstacle"])
+    return data
+
+
+def other_lanelets(shape, selected):
+    hits = []
+    for lane in ET.parse(project.DATA / "road.xml").getroot():
+        if geometry._name(lane.tag) != "lanelet" or int(lane.get("id")) in selected:
+            continue
+        left, right = [geometry._points(geometry._child(lane, side))
+                       for side in ("leftBound", "rightBound")]
+        if len(left) >= 2 and len(right) >= 2 and Polygon(left + right[::-1]).intersects(shape):
+            hits.append(int(lane.get("id")))
+    return sorted(hits)
+
+
+def obstacle_target(data, spec):
+    s, offset = spec["station_m"], spec["offset_m"]
+    if not (0 < s < data.route[-1][0] and math.isfinite(offset)
+            and 0 < spec["hard_margin_m"] < 2 and 0 < spec["clearance_margin_m"] < 10):
+        raise ValueError("Invalid obstacle station, offset or margins")
+    x, y = geometry.world_xy(data.route, s, offset)
+    station, lateral, yaw = geometry.route_projection(data.route, x, y)
+    if math.hypot(station-s, lateral-offset) > .01:
+        raise ValueError("Ambiguous projection of the cone onto the curved route")
+    point = Point(x, y)
+    if data.road.covers(point):
+        raise ValueError("Expected the cone center outside the selected corridor")
+    return dict(spec, requested_cr_xy_m=[x, y], requested_carla_xy_m=[x, -y],
+                road_yaw_cr_rad=yaw, center_to_corridor_m=point.distance(data.road),
+                other_lanelets_at_center=other_lanelets(point, data.report["lanelet_ids"]),
+                status="offline_target_only")
+
+
+@dataclass(frozen=True)
+class ConeBox:
+    center: tuple
+    size: tuple
+    yaw_deg: float
+
+
+def local_cone_box(box):
+    """Freeze the local dimensions before changing the static prop's orientation."""
+    center = tuple(float(getattr(box.location, k)) for k in "xyz")
+    size = tuple(2*float(getattr(box.extent, k)) for k in "xyz")
+    rotation = box.rotation
+    if not all(math.isfinite(v) for v in (*center, *size, rotation.yaw, rotation.pitch, rotation.roll)):
+        raise ValueError("Non-finite local cone box")
+    if max(abs(rotation.pitch), abs(rotation.roll)) > .1:
+        raise ValueError("Expected an upright local cone box")
+    # The construction cone has a square base. Never use a collapsed local box.
+    if not all(0 < v <= 2 for v in size) or min(size[:2]) < .9*max(size[:2]):
+        raise ValueError(f"Unexpected construction cone dimensions at zero yaw: {size}")
+    return ConeBox(center, size, float(rotation.yaw))
+
+
+def cone_footprint(local, tf):
+    """Project the upright local rectangle into CommonRoad coordinates."""
+    if max(abs(tf.rotation.pitch), abs(tf.rotation.roll)) > .1:
+        raise RuntimeError("Cone tilted; upright footprint assumption failed")
+    a = math.radians(tf.rotation.yaw)
+    bx, by, bz = local.center
+    cx = tf.location.x + bx*math.cos(a) - by*math.sin(a)
+    cy = tf.location.y + bx*math.sin(a) + by*math.cos(a)
+    length, width, height = local.size
+    yaw = -(a + math.radians(local.yaw_deg))
+    shape = geometry.vehicle_rectangle(cx, -cy, yaw, length, width)
+    sides = [math.dist(p, q) for p, q in zip(shape.exterior.coords, list(shape.exterior.coords)[1:])]
+    if (not shape.is_valid or not math.isclose(shape.area, length*width, abs_tol=1e-9)
+            or any(abs(v-w) > 1e-7 for v,w in zip(sorted(sides), sorted([length,width]*2)))):
+        raise RuntimeError("Local cone dimensions changed under rotation")
+    return shape, tf.location.z + bz - height/2
+
+
+def compare_vertices(box, tf, shape):
+    vertices = box.get_world_vertices(tf)
+    points = [(float(p.x), -float(p.y)) for p in vertices]
+    raw = MultiPoint(points).convex_hull
+    gap = shape.hausdorff_distance(raw) if not raw.is_empty else None
+    return dict(actor_yaw_carla_deg=tf.rotation.yaw,
+                reported_dimensions_m=[2*box.extent.x, 2*box.extent.y, 2*box.extent.z],
+                world_vertices_cr_xy_m=points, world_vertices_area_m2=raw.area,
+                hausdorff_distance_m=gap,
+                agrees=gap is not None and gap <= .002 and abs(raw.area-shape.area) <= .001)
+
+
+def observe_cone(world, cone, local, comparison=None):
+    snapshot = world.wait_for_tick(5.)
+    actor = snapshot.find(cone.id)
+    if actor is None:
+        raise RuntimeError("Cone missing from CARLA snapshot")
+    tf = actor.get_transform()
+    shape, base = cone_footprint(local, tf)
+    if comparison is not None:
+        comparison.update(compare_vertices(cone.bounding_box, tf, shape))
+    return snapshot.frame, shape, base
+
+
+def preview_cone(carla, world, data, seconds):
+    from . import carla_view
+    carla_view._preflight(world)
+    info = data.report["obstacle"]
+    x, y = info["requested_cr_xy_m"]
+    yaw = -info["road_yaw_cr_rad"]
+    wp = world.get_map().get_waypoint(carla.Location(x, -y, 1.), project_to_road=True,
+                                      lane_type=carla.LaneType.Driving)
+    if wp is None:
+        raise RuntimeError("No driving waypoint at cone")
+    z = wp.transform.location.z
+    bp = world.get_blueprint_library().find(info["blueprint"])
+    rotation = carla.Rotation(yaw=math.degrees(yaw))
+    print("Cone geometry | zero-yaw reference and rotated footprint", flush=True)
+    cone = world.try_spawn_actor(bp, carla.Transform(carla.Location(x, -y, z+3.), carla.Rotation()))
+    if cone is None:
+        raise RuntimeError("Cone spawn failed")
+    try:
+        local = local_cone_box(cone.bounding_box)
+        length, width, height = local.size
+        initial = {}
+        info.update(footprint_source="local_box_with_measured_actor_pose",
+                    local_dimensions_m=list(local.size), local_center_m=list(local.center),
+                    local_yaw_deg=local.yaw_deg, local_area_m2=length*width,
+                    zero_yaw_comparison=initial)
+        observe_cone(world, cone, local, initial)
+        if abs(angle_deg(math.radians(initial["actor_yaw_carla_deg"]))) > .1 or not initial["agrees"]:
+            raise RuntimeError("Zero-yaw cone reference disagrees with CARLA vertices")
+        bx, by, bz = local.center
+        origin = carla.Location(x-bx*math.cos(yaw)+by*math.sin(yaw),
+                                -y-bx*math.sin(yaw)-by*math.cos(yaw),
+                                z+.02-bz+height/2)
+        cone.set_transform(carla.Transform(origin, rotation))
+        time.sleep(.8)
+        rotated = {}
+        frame, shape, base = observe_cone(world, cone, local, rotated)
+        yaw_error = abs(angle_deg(math.radians(rotated["actor_yaw_carla_deg"])-yaw))
+        info.update(rotated_comparison=rotated, yaw_error_deg=yaw_error,
+                    reconstructed_area_m2=shape.area,
+                    area_error_m2=abs(shape.area-length*width))
+        print(f"Cone base {length:.4f} x {width:.4f} m | local {length*width:.6f} m2 | "
+              f"rotated {shape.area:.6f} m2 | CARLA vertices {rotated['world_vertices_area_m2']:.6f} m2")
+        if yaw_error > .1:
+            raise RuntimeError("Cone did not reach the requested orientation")
+        if not rotated["agrees"]:
+            print("WARNING: rotated CARLA vertices disagree. Inspect rotated_comparison in summary.json.")
+        center = shape.centroid
+        s, d, _ = geometry.route_projection(data.route, center.x, center.y)
+        error = math.hypot(center.x-x, center.y-y)
+        hard = shape.buffer(info["hard_margin_m"])
+        preferred = hard.buffer(info["clearance_margin_m"])
+        hits = other_lanelets(shape, data.report["lanelet_ids"])
+        info.update(status="measuring", actor_id=cone.id, first_frame=frame,
+                    measured_cr_xy_m=[center.x, center.y], measured_station_m=s,
+                    measured_offset_m=d, placement_error_m=error, base_above_waypoint_m=base-z,
+                    measured_polygon_cr_xy_m=list(shape.exterior.coords),
+                    footprint_to_corridor_m=shape.distance(data.road),
+                    hard_region_to_corridor_m=hard.distance(data.road),
+                    preferred_overlap_m2=preferred.intersection(data.road).area,
+                    other_lanelets_touching_cone=hits)
+        if error > .02 or math.hypot(s-info["station_m"], d-info["offset_m"]) > .03:
+            raise RuntimeError("Measured cone placement differs from target")
+        if abs(base-z) > .10 or hard.intersects(data.road) or not preferred.intersects(data.road):
+            raise RuntimeError("Check cone height or clearance regions against the selected road")
+        print(f"Cone | station {s:.3f} m | offset {d:+.3f} m | other lanelets {hits}", flush=True)
+        for region, rgb in [(preferred,(185,45,255)), (hard,(255,25,25)), (shape,(255,130,0))]:
+            ring = [carla.Location(px,-py,base+.25) for px,py in region.exterior.coords]
+            for a,b in zip(ring,ring[1:]):
+                world.debug.draw_line(a,b,thickness=.055,color=carla.Color(*rgb),life_time=seconds+.5)
+        world.debug.draw_string(carla.Location(center.x,-center.y,base+1.),"CONE",
+                                draw_shadow=True,color=carla.Color(255,135,0),life_time=seconds+.5)
+        end = time.monotonic()+seconds
+        drift = 0.
+        count = 1
+        while time.monotonic() < end:
+            last, current, height = observe_cone(world, cone, local)
+            count += 1
+            drift = max(drift, shape.hausdorff_distance(current), abs(height-base))
+            info.update(last_frame=last, observations=count, max_footprint_or_height_drift_m=drift)
+            if drift > .02:
+                raise RuntimeError("Cone moved more than 2 cm during preview")
+        if count < 3:
+            raise RuntimeError("Too few cone measurements")
+        info["status"] = "stationary"
+    finally:
+        if not cone.destroy():
+            raise RuntimeError("CARLA did not confirm cone removal")
 
 
 def display(data, seconds):
@@ -184,7 +370,10 @@ def display(data, seconds):
             world.debug.draw_line(row[0],row[2],thickness=.23,color=color,life_time=seconds+1.)
             world.debug.draw_string(row[1],label,draw_shadow=True,color=color,life_time=seconds+1.)
         print(f"Route visible for {seconds} seconds. Inspect the bend and both lane boundaries.")
-        time.sleep(seconds)
+        if "obstacle" in data.report:
+            preview_cone(carla, world, data, seconds)
+        else:
+            time.sleep(seconds)
     finally:
         spectator.set_transform(previous)
 
@@ -195,12 +384,18 @@ def main():
     parser.add_argument("--offline", action="store_true", help="Only build and check map geometry")
     args = parser.parse_args()
     data = build_route(args.scenario)
-    if not args.offline:
-        display(data, 15.)
     folder = project.next_run("route_preview_"+args.scenario)
     folder.mkdir(parents=True)
-    project.save_csv(folder/"route.csv", data.samples)
-    (folder/"summary.json").write_text(json.dumps(data.report, indent=2), encoding="utf-8")
+    try:
+        if not args.offline:
+            display(data, 15.)
+    except Exception as exc:
+        data.report.update(status="preview_failed", error=str(exc))
+        print("Preview diagnostics |", folder)
+        raise
+    finally:
+        project.save_csv(folder/"route.csv", data.samples)
+        (folder/"summary.json").write_text(json.dumps(data.report, indent=2), encoding="utf-8")
     print(json.dumps(data.report, indent=2))
     print("Route preview results |", folder)
 
